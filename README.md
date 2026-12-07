@@ -74,8 +74,9 @@ Stop the server with `Ctrl+C`.
    - `supabase/migrations/0007_public_reads.sql`
    - `supabase/migrations/0008_admin_writes.sql`
 
-   If you use the Supabase CLI instead, `supabase link` then `supabase db push`
-   applies them all.
+   If you use the Supabase CLI instead, run `supabase init` once (it creates
+   `supabase/config.toml`), then `supabase link` and `supabase db push` to apply
+   all migrations.
 
 5. Check **Table Editor**: you should see `spots`, `schedules`, `events`,
    `calendar_days`, `submissions` and `admins`. Check **Storage**: the
