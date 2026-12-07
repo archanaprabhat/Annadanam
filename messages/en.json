@@ -67,7 +67,8 @@
   "status": {
     "open_now": "Open now",
     "later_today": "Later today",
-    "upcoming": "Upcoming"
+    "upcoming": "Upcoming",
+    "no_meal": "No meal listed"
   },
   "meal": {
     "breakfast": "Breakfast",
