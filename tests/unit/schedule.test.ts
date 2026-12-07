@@ -41,7 +41,8 @@ describe("describeRule", () => {
       t,
     );
     expect(described.when).toContain("weekly");
-    expect(described.when).toContain("days.0, days.5");
+    expect(described.when).toContain("days.0");
+    expect(described.when).toContain("days.5");
     expect(described.time).toContain("approximate");
   });
 

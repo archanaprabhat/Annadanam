@@ -292,6 +292,18 @@ export function HomeNearby({ cards }: { cards: SpotCard[] }) {
                   {t("nearby.searchAgain")}
                 </button>
               )}
+              {nearby && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setNearby(null);
+                    setPosition(null);
+                  }}
+                  className="btn-secondary"
+                >
+                  {t("nearby.useDistrict", { district: districtLabel })}
+                </button>
+              )}
             </div>
             {!nearby && (
               <p className="mt-5 text-xs text-mute">{t("nearby.shareLocation")}</p>

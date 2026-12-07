@@ -61,7 +61,7 @@
     "clearFilters": "ഫിൽട്ടറുകൾ മാറ്റുക",
     "mapLabel": "സൗജന്യ ഭക്ഷണ സ്ഥലങ്ങളുടെ ഭൂപടം",
     "showingDistrict": "{district} കാണിക്കുന്നു",
-    "useDistrict": "ഈ ജില്ല ഉപയോഗിക്കുക",
+    "useDistrict": "{district} കാണിക്കുക",
     "searchAgain": "ഈ പ്രദേശത്ത് വീണ്ടും തിരയുക"
   },
   "status": {

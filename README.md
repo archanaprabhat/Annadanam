@@ -41,8 +41,10 @@ cd "Default Project"
 
 ## 2. Run the app without a database
 
-This is enough to look at the layout and translations. Lists will be empty until
-Supabase is connected.
+This is enough to use the V0 app. Without Supabase credentials, the app uses a
+bundled Kannur dataset (12 temples, town-centroid pins) so **Find food near me**,
+distance sorting and temple detail pages work immediately. The cards say
+“Location approximate”. Connect Supabase for the real database and exact pins.
 
 ```bash
 pnpm install
@@ -301,6 +303,7 @@ app/[locale]/                 pages: home, spot, district, submit, login, admin,
 app/api/nearby/route.ts       wrapper around the nearby_spots SQL function
 components/                   UI, map, forms, admin editor
 lib/                          data access, validation, schedule wording, Supabase clients
+lib/fallback.ts               local V0 Kannur dataset used before Supabase is configured
 messages/ml.json, en.json     every UI string
 supabase/migrations/          schema, RLS, functions (apply in numeric order)
 supabase/seed/calendar/       generated Malayalam calendar + generator

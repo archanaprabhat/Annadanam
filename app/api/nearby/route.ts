@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { nearbyQuerySchema } from "@/lib/validation";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { nearbyToCard } from "@/lib/types";
+import { fallbackNearby } from "@/lib/fallback";
 
 export const dynamic = "force-dynamic";
 
@@ -22,9 +23,12 @@ export async function GET(request: Request) {
 
   const supabase = await createServerSupabase();
   if (!supabase) {
-    // The app can render before Supabase is configured; return an empty list
-    // instead of crashing the homepage.
-    return NextResponse.json({ spots: [] });
+    // Local V0 demo mode: the seed spots are bundled so "Find food near me"
+    // works before Supabase credentials exist. The coordinates are town
+    // centroids and the cards say "Location approximate".
+    return NextResponse.json({
+      spots: fallbackNearby(parsed.data.lat, parsed.data.lng, parsed.data.radius),
+    });
   }
 
   const { data, error } = await supabase.rpc("nearby_spots", {

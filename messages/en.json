@@ -61,7 +61,7 @@
     "clearFilters": "Clear filters",
     "mapLabel": "Map of free food places",
     "showingDistrict": "Showing {district}",
-    "useDistrict": "Use this district",
+    "useDistrict": "Show {district}",
     "searchAgain": "Search this area again"
   },
   "status": {

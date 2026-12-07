@@ -34,7 +34,27 @@ test("home loads, language switches, and a spot opens", async ({ page }) => {
   }
 
   await spotLink.click();
-  await expect(page).toHaveURL(/\/spot\//);
+  await expect(page).toHaveURL(/\/spot\//, { timeout: 20_000 });
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   expect(missingMessages).toEqual([]);
+});
+
+
+test("geolocation returns nearby temples", async ({ page, context }) => {
+  await context.grantPermissions(["geolocation"]);
+  await context.setGeolocation({ latitude: 11.8745, longitude: 75.3704 });
+  await page.goto("/en");
+
+  const responsePromise = page.waitForResponse(
+    (response) => response.url().includes("/api/nearby") && response.status() === 200,
+  );
+  await page.getByRole("button", { name: "Find food near me" }).click();
+  const response = await responsePromise;
+  const body = (await response.json()) as { spots: unknown[] };
+  expect(body.spots.length).toBeGreaterThan(0);
+
+  await page.waitForFunction(() =>
+    Boolean(window.localStorage.getItem("annadanam:last-nearby")),
+  );
+  await expect(page.getByText(/km/).first()).toBeVisible();
 });

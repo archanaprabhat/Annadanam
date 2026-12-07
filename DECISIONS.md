@@ -1,4 +1,21 @@
 
+## Local V0 fallback (before Supabase credentials)
+
+`.env.local` has empty Supabase keys, so the app would otherwise be a static UI.
+`lib/fallback.ts` now bundles the 12 known Kannur entries with town-centroid
+coordinates and their recurring rules. `lib/data.ts` and `/api/nearby` use it only
+when `createServerSupabase()` returns null; a configured Supabase project always
+takes priority.
+
+- Pins are town centroids, not temple pins. Cards show “Location approximate”
+  and directions search by name.
+- Daily, weekly, monthly-date and nth-weekday rules produce real open/later/
+  upcoming status in IST. Nakshathra and Malayalam-date rules keep the spot but
+  leave status to the real calendar/Supabase path.
+- This is a demo bridge, not the source of truth. The importer, geocoder and admin
+  pin placement remain the production path.
+
+
 ## Temple-only product pivot (2026-12-07)
 
 The owner narrowed V0 from "all faiths" to **temples only**. The store still has

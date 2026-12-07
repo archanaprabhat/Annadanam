@@ -3,6 +3,13 @@ import "server-only";
 import { DISTRICTS } from "./districts";
 import type { AppLocale } from "@/i18n/routing";
 import { createServerSupabase } from "./supabase/server";
+import {
+  fallbackNearby,
+  fallbackSpecialEvents,
+  fallbackSpotDetail,
+  fallbackSpots,
+  fallbackStatuses,
+} from "./fallback";
 import type { Database, EventRow, ScheduleRow } from "./supabase/database.types";
 import type { PublicSpotRow, SpecialEvent, SpotCard, SpotDetail, StatusInfo } from "./types";
 
@@ -14,7 +21,7 @@ async function getClient(): Promise<Client | null> {
 
 export async function getPublicSpots(district?: string): Promise<PublicSpotRow[]> {
   const supabase = await getClient();
-  if (!supabase) return [];
+  if (!supabase) return fallbackSpots(district);
   const { data, error } = await supabase.rpc("public_spots", {
     p_district: district ?? null,
   });
@@ -28,7 +35,7 @@ export async function getPublicSpots(district?: string): Promise<PublicSpotRow[]
 export async function getStatuses(spotIds: string[]): Promise<Map<string, StatusInfo>> {
   if (spotIds.length === 0) return new Map();
   const supabase = await getClient();
-  if (!supabase) return new Map();
+  if (!supabase) return fallbackStatuses(spotIds) as Map<string, StatusInfo>;
   const { data, error } = await supabase.rpc("spot_statuses", {
     p_spot_ids: spotIds,
   });
@@ -69,7 +76,7 @@ export function mergeCards(
 
 export async function getSpecialEvents(days = 7): Promise<SpecialEvent[]> {
   const supabase = await getClient();
-  if (!supabase) return [];
+  if (!supabase) return fallbackSpecialEvents();
   const now = new Date();
   const end = new Date(now.getTime() + days * 86_400_000);
 
@@ -143,7 +150,7 @@ export async function getSpotDetail(
   locale: AppLocale,
 ): Promise<SpotDetail | null> {
   const supabase = await getClient();
-  if (!supabase) return null;
+  if (!supabase) return fallbackSpotDetail(idOrSlug);
 
   const publicSpots = await getPublicSpots();
   const card = publicSpots.find((spot) => spot.slug === idOrSlug || spot.id === idOrSlug);
