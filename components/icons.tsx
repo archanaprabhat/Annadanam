@@ -213,3 +213,11 @@ export function CompassIcon(props: IconProps) {
     </svg>
   );
 }
+
+export function TempleIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6M8 10h8M12 2v3" />
+    </svg>
+  );
+}

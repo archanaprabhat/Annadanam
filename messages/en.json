@@ -184,7 +184,8 @@
     "location": "Location",
     "town": "Town",
     "district": "District",
-    "closure": "No free food during this time"
+    "closure": "No free food during this time",
+    "details": "Details"
   },
   "rule": {
     "daily": "Every day",
