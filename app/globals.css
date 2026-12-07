@@ -19,7 +19,7 @@ body {
 }
 
 ::selection {
-  @apply bg-accent-200 text-ink;
+  @apply bg-brand-200 text-ink;
 }
 
 :focus-visible {
@@ -62,7 +62,7 @@ body {
   }
 
   .btn-primary {
-    @apply btn bg-accent-500 text-ink shadow-soft hover:bg-[#c97f12];
+    @apply btn bg-ink text-paper shadow-soft hover:bg-[#2f3a32];
   }
 
   .btn-secondary {
@@ -144,7 +144,7 @@ body {
   height: 30px;
   border-radius: 999px 999px 999px 4px;
   transform: rotate(-45deg);
-  background: #8f3f2a;
+  background: #2f4a38;
   border: 2px solid white;
   box-shadow: 0 4px 10px rgb(12 36 20 / 0.28);
 }
@@ -205,8 +205,8 @@ body {
   width: 4px;
   height: 4px;
   border-radius: 999px;
-  background: rgb(217 139 23 / 0.55);
-  box-shadow: 0 0 10px rgb(217 139 23 / 0.35);
+  background: rgb(255 255 255 / 0.6);
+  box-shadow: 0 0 10px rgb(255 255 255 / 0.35);
   pointer-events: none;
   animation: mote-rise 11s linear infinite;
 }

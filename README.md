@@ -15,7 +15,7 @@ login and photo storage on Supabase.
 - **Data:** Supabase (Postgres 15 + PostGIS), row level security
 - **Map:** Leaflet + OpenStreetMap
 - **Languages:** `ml` (default) and `en` via next-intl
-- **Look:** warm ivory, terracotta and marigold; leaf green is kept for the logo/leaf marks. Instrument Serif + Inter, with Noto Serif/Sans Malayalam
+- **Look:** warm ivory, leaf green and ink; Instrument Serif + Inter, with Noto Serif/Sans Malayalam
 - **PWA:** Serwist
 - **Tests:** Vitest, Playwright, and a Docker Postgres test runner
 

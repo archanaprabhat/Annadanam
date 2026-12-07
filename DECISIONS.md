@@ -29,12 +29,13 @@ Agents, MIT). The UI borrows its structure, not its code or copy:
 
 - Instrument Serif for Latin display type; Noto Serif Malayalam for Malayalam
   display type; Inter + Noto Sans Malayalam for UI text.
-- Warm ivory `#fbf7ef` page, `#fffdf8` surfaces, ink `#221f1a`, terracotta
-  `#8f3f2a` for text highlights, marigold `#d98b17` for the main CTA, and cream
-  `#f5ebdd` for quiet bands.
-- Leaf green (`#3d5a46`) is reserved for the logo and leaf marks. In Kerala,
-  green is strongly associated with mosques, so it is not used for headings,
-  links or CTAs on a temple-focused product.
+- Warm ivory `#fbf7ef` page, `#fffdf8` surfaces, ink `#221f1a` text, leaf
+  green `#3d5a46` for brand/actions, deep green `#2f4a38` for the community
+  band, and cream `#f5ebdd` for quiet bands.
+- The main CTA is ink (`#221f1a`) with paper text, so it is distinct from the
+  green brand without introducing an orange/red tint. Green is the dominant
+  identity colour again; the earlier terracotta/marigold direction was removed
+  after owner review.
 - 14 px cards, 10 px inputs, pill buttons, hairline borders, centred hero copy.
 - The hero uses the supplied Kerala-temple-at-dawn plate, not a Leaflet map.
   A live map remains on temple detail pages. The header is not sticky and has

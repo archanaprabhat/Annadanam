@@ -9,29 +9,29 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Temple terracotta: links, highlights, dark bands.
+        // Leaf green: the main brand colour, used for actions and the community band.
         brand: {
-          50: "#fbf1e9",
-          100: "#f6e3d6",
-          200: "#ebc8b4",
-          300: "#d9a088",
-          400: "#c47354",
-          500: "#b85a3c",
-          600: "#a24a30",
-          700: "#8f3f2a",
-          800: "#713222",
-          900: "#59291c",
-          950: "#2e1510",
+          50: "#f2f7f2",
+          100: "#e1eee2",
+          200: "#dce8dd",
+          300: "#c2d6c6",
+          400: "#9dba9f",
+          500: "#6f8f78",
+          600: "#4e6b55",
+          700: "#3d5a46",
+          800: "#2f4a38",
+          900: "#263d2e",
+          950: "#122016",
         },
-        // Marigold / brass: the primary action colour.
+        // Reserved for small festival accents later. Not used in the base UI.
         accent: {
-          100: "#fdebc8",
-          200: "#f9dda0",
-          300: "#f3c255",
-          400: "#e8a72d",
-          500: "#d98b17",
-          600: "#b86d0e",
-          700: "#92530e",
+          100: "#e8eef5",
+          200: "#cbd9e7",
+          300: "#a3b9d1",
+          400: "#7694b3",
+          500: "#4f7195",
+          600: "#3d5a78",
+          700: "#334c66",
         },
         // Leaf green is reserved for the logo and leaf marks, never UI text/CTAs.
         leaf: {

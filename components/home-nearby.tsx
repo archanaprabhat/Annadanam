@@ -179,7 +179,7 @@ export function HomeNearby({ cards }: { cards: SpotCard[] }) {
           <span className="mote" style={{ left: "72%", bottom: "14%", animationDelay: "6s" }} />
         </div>
 
-        <div className="relative container-page pb-24 pt-10 sm:pb-32 sm:pt-16">
+        <div className="relative container-page pb-32 pt-10 sm:pb-48 sm:pt-20">
           <div className="mx-auto flex max-w-3xl animate-rise-in flex-col items-center text-center">
             <h1 className="max-w-[18ch] font-display text-[clamp(2.9rem,7.4vw,5.2rem)] font-normal leading-[0.98] tracking-[-0.03em] text-ink">
               <HighlightedTitle title={t("hero.title")} locale={locale} />
@@ -218,7 +218,7 @@ export function HomeNearby({ cards }: { cards: SpotCard[] }) {
         />
       </section>
 
-      <section id="nearby" className="container-page scroll-mt-24 py-14 sm:py-20">
+      <section id="nearby" className="container-page scroll-mt-24 pb-14 pt-20 sm:pb-20 sm:pt-28">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h2 className="section-title">{t("nearby.title")}</h2>
