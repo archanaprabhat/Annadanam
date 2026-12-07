@@ -9,13 +9,13 @@ export async function DistrictGrid({ counts }: { counts: Record<string, number> 
 
   return (
     <section id="districts" className="container-page scroll-mt-24 py-14 sm:py-20">
-      <div className="max-w-2xl">
+      <div className="mx-auto max-w-2xl text-center sm:mx-0 sm:text-left">
         <p className="section-kicker">
           <LeafIcon className="h-3.5 w-3.5 text-leaf-600" />
           {t("title")}
         </p>
         <h2 className="section-title mt-3">{t("title")}</h2>
-        <p className="section-subtitle">{t("subtitle")}</p>
+        <p className="section-subtitle mx-auto sm:mx-0">{t("subtitle")}</p>
       </div>
 
       <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">

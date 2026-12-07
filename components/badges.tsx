@@ -12,7 +12,7 @@ export function StatusBadge({ status }: { status: "open_now" | "later_today" | "
       className={cn(
         "badge",
         status === "open_now" && "bg-brand-700 text-white",
-        status === "later_today" && "bg-amber-100 text-amber-950",
+        status === "later_today" && "bg-cream-200 text-ink",
         status === "upcoming" && "bg-white text-mute ring-1 ring-line",
       )}
     >
@@ -22,7 +22,7 @@ export function StatusBadge({ status }: { status: "open_now" | "later_today" | "
           status === "open_now"
             ? "bg-white"
             : status === "later_today"
-              ? "bg-amber-600"
+              ? "bg-brand-600"
               : "bg-mute",
         )}
       />

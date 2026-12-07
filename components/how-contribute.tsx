@@ -62,6 +62,7 @@ export async function HowItWorks() {
               src="/img/temple-lamp-2400.webp"
               alt=""
               fill
+              loading="eager"
               sizes="(min-width: 1024px) 45vw, 100vw"
               className="object-cover object-[72%_52%]"
             />

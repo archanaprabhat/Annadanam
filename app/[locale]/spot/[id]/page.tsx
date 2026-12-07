@@ -252,7 +252,7 @@ export default async function SpotPage({
               <div>
                 <SpotMap spot={spot} label={t("spot.mapLabel", { name })} />
                 {spot.location_source === "town_centroid" && (
-                  <p className="mt-2 rounded-[12px] bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-900">
+                  <p className="mt-2 rounded-[12px] bg-cream-100 px-4 py-3 text-xs leading-5 text-mute">
                     {t("spot.locationApproxNote")}
                   </p>
                 )}

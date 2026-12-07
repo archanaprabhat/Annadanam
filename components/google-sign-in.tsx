@@ -38,7 +38,7 @@ export function GoogleSignIn({ next, configured }: { next: string; configured: b
         {t("google")}
       </button>
       {!configured && (
-        <p className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-900">
+        <p className="mt-3 rounded-xl bg-cream-100 px-3 py-2 text-xs leading-5 text-mute">
           {t("unavailable")}
         </p>
       )}

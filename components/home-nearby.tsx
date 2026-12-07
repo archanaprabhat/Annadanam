@@ -219,10 +219,10 @@ export function HomeNearby({ cards }: { cards: SpotCard[] }) {
       </section>
 
       <section id="nearby" className="container-page scroll-mt-24 pb-14 pt-20 sm:pb-20 sm:pt-28">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:items-end sm:justify-between sm:text-left">
           <div>
             <h2 className="section-title">{t("nearby.title")}</h2>
-            <p className="section-subtitle" aria-live="polite">
+            <p className="section-subtitle mx-auto sm:mx-0" aria-live="polite">
               {nearby
                 ? t("nearby.resultsCount", { count: filtered.length })
                 : t("nearby.districtIntro", { district: districtLabel })}

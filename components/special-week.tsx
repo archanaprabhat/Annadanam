@@ -13,14 +13,14 @@ export async function SpecialThisWeek({ events }: { events: SpecialEvent[] }) {
 
   return (
     <section id="week" className="container-page scroll-mt-24 py-14 sm:py-20">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:items-end sm:justify-between sm:text-left">
         <div>
           <p className="section-kicker">
             <CalendarIcon className="h-3.5 w-3.5" />
             {t("week.eventBadge")}
           </p>
           <h2 className="section-title mt-3">{t("week.title")}</h2>
-          <p className="section-subtitle">{t("week.subtitle")}</p>
+          <p className="section-subtitle mx-auto sm:mx-0">{t("week.subtitle")}</p>
         </div>
       </div>
 

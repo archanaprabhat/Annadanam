@@ -43,6 +43,7 @@ body {
   .section-title {
     @apply font-display font-normal leading-[1.05] tracking-[-0.028em] text-ink;
     font-size: clamp(2.35rem, 5vw, 3.4rem);
+    text-wrap: balance;
   }
 
   .section-subtitle {

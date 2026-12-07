@@ -51,7 +51,7 @@
     "districtIntro": "{district} കാണിക്കുന്നു. ദൂരം അറിയാൻ സ്ഥലം പങ്കിടുക.",
     "resultsCount": "{count, plural, =0 {സ്ഥലങ്ങളില്ല} one {# സ്ഥലം} other {# സ്ഥലങ്ങൾ}}",
     "distance": "{distance} കി.മീ.",
-    "distanceAfterLocation": "ദൂരം കാണാൻ സ്ഥലം പങ്കിടുക",
+    "distanceAfterLocation": "സ്ഥലം പങ്കിടുക",
     "noMapPins": "ഈ ജില്ലയിൽ ഇതുവരെ ഭൂപടത്തിൽ സ്ഥലങ്ങളില്ല.",
     "locationApproximate": "സ്ഥലം ഏകദേശമാണ്",
     "offline": "ഓഫ്‌ലൈൻ — ശേഷിപ്പിച്ച ഫലങ്ങൾ കാണിക്കുന്നു.",

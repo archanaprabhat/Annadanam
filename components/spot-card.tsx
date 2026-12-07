@@ -67,22 +67,24 @@ export function SpotCard({ spot }: { spot: SpotCardType }) {
         </div>
       )}
 
-      <div className="mt-auto flex items-center justify-between gap-2 pt-4">
-        <span className="min-w-0 text-xs text-mute">
-          {spot.distance_m !== undefined
-            ? t("nearby.distance", { distance: formatDistance(spot.distance_m) })
-            : t("nearby.distanceAfterLocation")}
+      <div className="mt-auto flex flex-col gap-3 pt-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 flex-wrap items-center gap-2 text-xs text-mute">
+          <span>
+            {spot.distance_m !== undefined
+              ? t("nearby.distance", { distance: formatDistance(spot.distance_m) })
+              : t("nearby.distanceAfterLocation")}
+          </span>
           {spot.location_source === "town_centroid" && (
-            <span className="ml-1.5 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-medium text-amber-900">
+            <span className="badge bg-cream-100 text-mute">
               {t("nearby.locationApproximate")}
             </span>
           )}
-        </span>
+        </div>
         <a
           href={directionsUrl(spot, locale)}
           target="_blank"
           rel="noopener noreferrer"
-          className="btn-secondary relative z-10 min-h-11 shrink-0 px-4 text-xs"
+          className="btn-secondary relative z-10 min-h-11 w-full justify-center px-4 text-xs sm:w-auto sm:shrink-0"
         >
           <NavigationIcon className="h-3.5 w-3.5" />
           {t("nearby.directions")}
