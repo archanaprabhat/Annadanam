@@ -15,7 +15,7 @@ login and photo storage on Supabase.
 - **Data:** Supabase (Postgres 15 + PostGIS), row level security
 - **Map:** Leaflet + OpenStreetMap
 - **Languages:** `ml` (default) and `en` via next-intl
-- **Look:** white and leaf green; Instrument Serif + Inter, with Noto Serif/Sans Malayalam
+- **Look:** warm ivory, terracotta and marigold; leaf green is kept for the logo/leaf marks. Instrument Serif + Inter, with Noto Serif/Sans Malayalam
 - **PWA:** Serwist
 - **Tests:** Vitest, Playwright, and a Docker Postgres test runner
 
@@ -305,6 +305,8 @@ messages/ml.json, en.json     every UI string
 supabase/migrations/          schema, RLS, functions (apply in numeric order)
 supabase/seed/calendar/       generated Malayalam calendar + generator
 supabase/seed/seed.ts         importer and report
+public/img/                   optimized hero, banana leaf, lamp and footer plates
+references/source-images/     large AI source plates (ignored)
 data/seed/kannur.csv          one row per timing rule
 data/seed/kannur-events.csv   festival/special-meal events
 scripts/test-db.ts            disposable PostGIS tests + security checks

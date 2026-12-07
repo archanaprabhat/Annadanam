@@ -29,13 +29,21 @@ Agents, MIT). The UI borrows its structure, not its code or copy:
 
 - Instrument Serif for Latin display type; Noto Serif Malayalam for Malayalam
   display type; Inter + Noto Sans Malayalam for UI text.
-- Off-white `#f7faf7` page, white surfaces, ink `#111512`, leaf green `brand-800`
-  actions.
-- 14 px cards, 10 px inputs, pill buttons, hairline borders, centred hero copy
-  and a framed map window.
+- Warm ivory `#fbf7ef` page, `#fffdf8` surfaces, ink `#221f1a`, terracotta
+  `#8f3f2a` for text highlights, marigold `#d98b17` for the main CTA, and cream
+  `#f5ebdd` for quiet bands.
+- Leaf green (`#3d5a46`) is reserved for the logo and leaf marks. In Kerala,
+  green is strongly associated with mosques, so it is not used for headings,
+  links or CTAs on a temple-focused product.
+- 14 px cards, 10 px inputs, pill buttons, hairline borders, centred hero copy.
+- The hero uses the supplied Kerala-temple-at-dawn plate, not a Leaflet map.
+  A live map remains on temple detail pages. The header is not sticky and has
+  only the logo and language switch.
 - Footer with four columns and a huge masked wordmark.
-- Motion is limited to a single hero entrance, 2 px card lift on hover, and
-  press scale; reduced-motion is respected.
+- Motion is limited to a single hero entrance, slow mist/motes, 2 px card lift
+  on hover, and press scale; reduced-motion is respected.
+- Source plates live in `references/source-images/` (ignored by git);
+  `pnpm images` writes the optimized AVIF/WebP files in `public/img`.
 
 ## WhatsApp group
 
