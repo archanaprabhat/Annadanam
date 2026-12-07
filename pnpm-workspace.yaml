@@ -1,0 +1,14 @@
+allowBuilds:
+  '@parcel/watcher': true
+  '@swc/core': true
+  esbuild: true
+  sharp: true
+  sweph: true
+minimumReleaseAgeExclude:
+  - '@eloqnt/extractor@0.1.1'
+  - '@eloqnt/format-po@0.1.3'
+  - '@eloqnt/po-parser@2.2.1'
+  - icu-minify@4.15.4
+  - next-intl-swc-plugin-extractor@4.15.2
+  - next-intl@4.16.4
+  - use-intl@4.15.2

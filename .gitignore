@@ -1,0 +1,25 @@
+node_modules/
+.next/
+out/
+build/
+dist/
+coverage/
+playwright-report/
+test-results/
+.env
+.env.local
+.env.*.local
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+public/sw.js
+public/sw.js.map
+public/swe-worker-*.js
+# Large unrelated media already in this folder must not be committed.
+karikku-*.mp4
+karikku-*.jpg
+kocha-*.mp4
+kocha-*.jpg
+test-animatic/
+test-mirror/
+*.mp4
