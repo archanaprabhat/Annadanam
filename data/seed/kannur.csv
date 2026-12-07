@@ -1,0 +1,15 @@
+name_ml,name_en,type,district,town,rule_kind,days_of_week,nth,day_of_month,ml_day,nakshathra,tithi,season,start_time,end_time,time_is_approx,meal,note_ml,needs_review,source_note
+ചെറുകുന്ന് ശ്രീ അന്നപൂർണേശ്വരി ക്ഷേത്രം,Cherukunnu Sree Annapoorneshwari Temple,temple,Kannur,Cherukunnu,daily,,,,,,,,12:45,14:00,true,lunch,,false,Item 1
+ചെറുകുന്ന് ശ്രീ അന്നപൂർണേശ്വരി ക്ഷേത്രം,Cherukunnu Sree Annapoorneshwari Temple,temple,Kannur,Cherukunnu,daily,,,,,,,,19:45,21:00,true,dinner,,false,Item 1
+കാഞ്ഞിരങ്ങാട് ശ്രീ വൈദ്യനാഥ ക്ഷേത്രം,Kanjirangad Sree Vaidyanatha Temple,temple,Kannur,Kanjirangad,weekly,0,,,,,,,12:00,14:30,true,kanji,ഔഷധക്കഞ്ഞി,false,Item 4
+ഏച്ചൂർ മഹാദേവക്ഷേത്രം,Echur Mahadeva Temple,temple,Kannur,Echur,monthly_nth_weekday,0,1,,,,,,12:00,14:30,true,lunch,,false,Item 32
+തുറവൂർ നരസിംഹ സ്വാമി ക്ഷേത്രം,Thuravoor Narasimha Swami Temple,temple,Kannur,Thuravoor,nakshathra,,,,,thiruvonam,,,12:00,14:30,true,lunch,,false,Item 33
+പിണറായി വൈരിഘാതക ഭഗവതി ക്ഷേത്രം,Pinarayi Vairighataka Bhagavathi Temple,temple,Kannur,Pinarayi,malayalam_date,,,,1,,,,12:00,14:30,true,lunch,,false,Item 51
+മീൻകുളം ശ്രീ കൃഷ്ണ ക്ഷേത്രം,Meenkulam Sree Krishna Temple,temple,Kannur,Kadalayi,,,,,,,,,,,false,,ഉറവിട പട്ടികയിൽ ഈ ക്ഷേത്രത്തിന് പ്രത്യേക സമയം നൽകിയിട്ടില്ല; കടലായി എന്ന കുറിപ്പിന് കീഴിൽ കാണുന്നു.,true,Kadalayi section (item 29 is missing)
+ചെറുകുന്ന് കുണ്ടിലെ വലപ്പിൽ,Cherukunnu Kundile Valappil,temple,Kannur,Cherukunnu,,,,,,,,,,,false,,"മലയാള മാസത്തിലെ അവസാന വെള്ളിയാഴ്ച എന്ന നിയമം V0-യിൽ പിന്തുണയ്ക്കുന്നില്ല, അതിനാൽ സമയം ചേർത്തിട്ടില്ല.",true,Item 47 (wording needs review)
+പരശിനിക്കടവ് മുത്തപ്പൻ ക്ഷേത്രം,Parassinikkadavu Muthappan Temple,temple,Kannur,Parassinikkadavu,daily,,,,,,,,12:00,14:30,true,lunch,"ഡിസംബർ 2, ഡിസംബർ 3 അടച്ചിടൽ സംബന്ധിച്ച വാചകം അവ്യക്തമാണ്; അടച്ചിടൽ ചേർത്തിട്ടില്ല.",true,Item 3
+പരശിനിക്കടവ് മുത്തപ്പൻ ക്ഷേത്രം,Parassinikkadavu Muthappan Temple,temple,Kannur,Parassinikkadavu,daily,,,,,,,,19:00,21:00,true,dinner,,true,Item 3
+കുന്നത്തൂർപ്പാടി മുത്തപ്പൻ,Kunnathoorpadi Muthappan,temple,Kannur,Kunnathoorpadi,,,,,,,,,,,false,,ഉത്സവം 2026-12-18 മുതൽ 2027-01-15 വരെ; ദിവസേനയുള്ള വിരുന്ന് ഇവന്റായി ചേർത്തിരിക്കുന്നു.,true,Item 8 (festival only)
+പുരവൂർ ലക്ഷ്മി നരസിംഹ ക്ഷേത്രം,Puravoor Lakshmi Narasimha Temple,temple,Kannur,Puravoor,,,,,,,,,,,false,,ഉത്സവം 2026-12-08 മുതൽ 2026-12-13 വരെ.,true,Item 12 (festival only)
+വടേശ്വരം,Vadeswaram,temple,Kannur,Vadeswaram,,,,,,,,,,,false,,ഡിസംബർ 6 ഉത്സവം.,true,Item 21 (festival only)
+പയ്യന്നൂർ ആരാധന മഹോത്സവം,Payyannur Aradhana Mahotsavam,temple,Kannur,Payyannur,,,,,,,,,,,false,,2026-11-16 മുതൽ 2026-11-30 വരെ. കഴിഞ്ഞ ഇവന്റ് ആണ്; പൊതു പട്ടികയിൽ കാണിക്കില്ല.,true,Item 60 (past event)
