@@ -38,7 +38,7 @@ export default async function LoginPage({
       <main className="bg-paper py-14 sm:py-20">
         <div className="container-page">
           <div className="card mx-auto max-w-md p-7 sm:p-8">
-            <span className="grid h-12 w-12 place-items-center rounded-full bg-brand-700 text-white">
+            <span className="grid h-12 w-12 place-items-center rounded-full bg-leaf-600 text-white">
               <LeafIcon className="h-6 w-6" />
             </span>
             <h1 className="mt-5 font-display text-3xl font-semibold tracking-[-0.02em] text-ink">

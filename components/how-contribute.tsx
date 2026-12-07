@@ -1,9 +1,11 @@
+import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { whatsAppGroupUrl } from "@/lib/contact";
 import {
+  CompassIcon,
   LeafIcon,
-  MapPinIcon,
+  MailIcon,
   NavigationIcon,
   PlusIcon,
   ShareIcon,
@@ -12,43 +14,62 @@ import {
 
 export async function HowItWorks() {
   const t = await getTranslations("how");
+  const footer = await getTranslations("footer");
   const steps = [
-    { title: t("findTitle"), body: t("findBody"), icon: MapPinIcon },
+    { title: t("findTitle"), body: t("findBody"), icon: CompassIcon },
     { title: t("goTitle"), body: t("goBody"), icon: NavigationIcon },
     { title: t("shareTitle"), body: t("shareBody"), icon: ShareIcon },
   ];
 
   return (
-    <section className="border-y border-line bg-white">
+    <section className="border-y border-line bg-surface">
       <div className="container-page py-14 sm:py-20">
-        <div className="max-w-2xl">
-          <p className="section-kicker">
-            <LeafIcon className="h-3.5 w-3.5" />
-            {t("kicker")}
-          </p>
-          <h2 className="section-title mt-3">{t("title")}</h2>
-        </div>
+        <div className="grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-stretch">
+          <div>
+            <p className="section-kicker">
+              <LeafIcon className="h-3.5 w-3.5 text-leaf-600" />
+              {t("kicker")}
+            </p>
+            <h2 className="section-title mt-3">{t("title")}</h2>
 
-        <div className="card mt-8 grid divide-y divide-line overflow-hidden sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-          {steps.map((step, index) => {
-            const Icon = step.icon;
-            return (
-              <div key={step.title} className="p-6 sm:p-7">
-                <div className="flex items-center justify-between gap-3">
-                  <span className="grid h-11 w-11 place-items-center rounded-full bg-brand-100 text-brand-800">
-                    <Icon className="h-5 w-5" />
-                  </span>
-                  <span className="font-mono text-[10.5px] font-medium tracking-[0.12em] text-brand-500">
-                    0{index + 1}
-                  </span>
-                </div>
-                <h3 className="mt-5 font-display text-2xl font-normal tracking-[-0.01em] text-ink">
-                  {step.title}
-                </h3>
-                <p className="mt-2 text-[13.5px] leading-[1.8] text-mute">{step.body}</p>
-              </div>
-            );
-          })}
+            <ol className="mt-8 space-y-6">
+              {steps.map((step, index) => {
+                const Icon = step.icon;
+                return (
+                  <li key={step.title} className="flex gap-4">
+                    <span className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand-100 text-brand-800">
+                      <Icon className="h-5 w-5" />
+                      <span className="absolute -right-1 -top-1 grid h-5 w-5 place-items-center rounded-full bg-brand-600 font-mono text-[9px] font-medium text-white">
+                        {index + 1}
+                      </span>
+                    </span>
+                    <div className="min-w-0 pt-0.5">
+                      <h3 className="font-display text-2xl font-normal tracking-[-0.01em] text-ink">
+                        {step.title}
+                      </h3>
+                      <p className="mt-1 max-w-[44ch] text-[13.5px] leading-[1.8] text-mute">
+                        {step.body}
+                      </p>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+
+          <div className="relative min-h-[320px] overflow-hidden rounded-[14px] border border-line">
+            <Image
+              src="/img/temple-lamp-2400.webp"
+              alt=""
+              fill
+              sizes="(min-width: 1024px) 45vw, 100vw"
+              className="object-cover object-[72%_52%]"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-brand-950/95 via-brand-950/25 to-transparent" />
+            <p className="absolute inset-x-6 bottom-6 max-w-[22ch] font-display text-2xl leading-tight text-white">
+              {footer("timings")}
+            </p>
+          </div>
         </div>
       </div>
     </section>
@@ -61,11 +82,16 @@ export async function ContributeCallout() {
 
   return (
     <section id="community" className="container-page scroll-mt-24 py-14 sm:py-20">
-      <div className="relative overflow-hidden rounded-[14px] bg-brand-900 p-8 text-white sm:p-10">
-        <LeafIcon
-          className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rotate-12 text-brand-700/40"
-          strokeWidth={1}
+      <div className="relative overflow-hidden rounded-[14px] p-8 text-white sm:p-10">
+        <Image
+          src="/img/banana-leaf-2400.webp"
+          alt=""
+          fill
+          sizes="(min-width: 1024px) 1024px, 100vw"
+          className="object-cover object-[68%_50%]"
         />
+        <div className="absolute inset-0 bg-brand-950/88" />
+        <div className="absolute inset-0 bg-gradient-to-r from-brand-950/95 via-brand-950/80 to-brand-900/35" />
         <div className="relative grid gap-7 sm:grid-cols-[1fr_auto] sm:items-center">
           <div className="max-w-xl">
             <p className="inline-flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.12em] text-brand-300">
@@ -107,6 +133,17 @@ export async function ContributeCallout() {
             </Link>
           </div>
         </div>
+      </div>
+
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-line bg-surface px-4 py-3 text-sm">
+        <p className="text-mute">{t("correction")}</p>
+        <a
+          href="mailto:hello@annadanam.in?subject=Annadanam%20correction"
+          className="inline-flex min-h-11 items-center gap-1.5 font-medium text-brand-700 transition-colors hover:text-ink"
+        >
+          <MailIcon className="h-4 w-4" />
+          {t("correctionCta")}
+        </a>
       </div>
     </section>
   );

@@ -9,24 +9,51 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Leaf green from the brand mark.
+        // Temple terracotta: links, highlights, dark bands.
         brand: {
-          50: "#f2f9f3",
-          100: "#e0f1e2",
-          200: "#c2e4c6",
-          300: "#94d09c",
-          400: "#5fb46c",
-          500: "#3a964b",
-          600: "#2b7a3b",
-          700: "#236332",
-          800: "#1f4f2b",
-          900: "#1b4125",
-          950: "#0c2414",
+          50: "#fbf1e9",
+          100: "#f6e3d6",
+          200: "#ebc8b4",
+          300: "#d9a088",
+          400: "#c47354",
+          500: "#b85a3c",
+          600: "#a24a30",
+          700: "#8f3f2a",
+          800: "#713222",
+          900: "#59291c",
+          950: "#2e1510",
         },
-        paper: "#f7faf7",
-        ink: "#111512",
-        mute: "#5c6560",
-        line: "#e3e9e3",
+        // Marigold / brass: the primary action colour.
+        accent: {
+          100: "#fdebc8",
+          200: "#f9dda0",
+          300: "#f3c255",
+          400: "#e8a72d",
+          500: "#d98b17",
+          600: "#b86d0e",
+          700: "#92530e",
+        },
+        // Leaf green is reserved for the logo and leaf marks, never UI text/CTAs.
+        leaf: {
+          50: "#f2f7f2",
+          100: "#e1eee2",
+          200: "#dce8dd",
+          300: "#c2d6c6",
+          500: "#4e6b55",
+          600: "#3d5a46",
+          700: "#2f4a38",
+        },
+        cream: {
+          50: "#fbf7ee",
+          100: "#f5ebdd",
+          200: "#ede0cc",
+          300: "#dfcba5",
+        },
+        paper: "#fbf7ef",
+        surface: "#fffdf8",
+        ink: "#221f1a",
+        mute: "#6a6258",
+        line: "#e8decd",
       },
       fontFamily: {
         sans: [

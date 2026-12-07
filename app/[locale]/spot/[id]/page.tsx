@@ -21,7 +21,7 @@ import { SpotMap } from "@/components/spot-map";
 import {
   ClockIcon,
   LeafIcon,
-  MapPinIcon,
+  MapIcon,
   NavigationIcon,
   PhoneIcon,
   ShareIcon,
@@ -69,7 +69,7 @@ export default async function SpotPage({
           href={district ? `/district/${district}` : "/"}
           className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-mute transition-colors hover:text-brand-800"
         >
-          <MapPinIcon className="h-4 w-4 text-brand-600" />
+          <MapIcon className="h-4 w-4 text-brand-600" />
           {t("spot.district")}: {spot.district}
         </Link>
 
@@ -87,7 +87,7 @@ export default async function SpotPage({
                 {name}
               </h1>
               <p className="mt-3 flex items-center gap-1.5 text-sm text-mute">
-                <MapPinIcon className="h-4 w-4 text-brand-700" />
+                <MapIcon className="h-4 w-4 text-brand-700" />
                 {[spot.town, spot.district].filter(Boolean).join(", ")}
               </p>
             </div>

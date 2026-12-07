@@ -8,7 +8,7 @@ test("home loads, language switches, and a spot opens", async ({ page }) => {
 
   await page.goto("/ml");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "ഇന്ന് എവിടെ അന്നദാനം",
+    "അടുത്തുള്ള അന്നദാനം",
   );
 
   // The locale toggle is a link to the same path in the other language.

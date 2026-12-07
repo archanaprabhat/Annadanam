@@ -32,7 +32,7 @@ export default async function AdminLayout({
       <header className="border-b border-line bg-white">
         <div className="container-page flex flex-wrap items-center gap-3 py-2.5">
           <Link href="/admin" className="flex min-h-11 items-center gap-2">
-            <span className="grid h-8 w-8 place-items-center rounded-full bg-brand-800 text-white">
+            <span className="grid h-8 w-8 place-items-center rounded-full bg-leaf-600 text-white">
               <LeafIcon className="h-4 w-4" />
             </span>
             <span className="font-sans text-[15px] font-semibold tracking-[-0.02em] text-ink">

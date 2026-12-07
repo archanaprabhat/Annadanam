@@ -19,11 +19,11 @@ body {
 }
 
 ::selection {
-  @apply bg-brand-200 text-brand-950;
+  @apply bg-accent-200 text-ink;
 }
 
 :focus-visible {
-  outline: 2px solid theme("colors.brand.700");
+  outline: 2px solid theme("colors.brand.600");
   outline-offset: 3px;
 }
 
@@ -50,7 +50,7 @@ body {
   }
 
   .card {
-    @apply rounded-[14px] border border-line bg-white shadow-soft;
+    @apply rounded-[14px] border border-line bg-surface shadow-soft;
   }
 
   .card-muted {
@@ -62,15 +62,15 @@ body {
   }
 
   .btn-primary {
-    @apply btn bg-brand-800 text-white shadow-soft hover:bg-brand-900;
+    @apply btn bg-accent-500 text-ink shadow-soft hover:bg-[#c97f12];
   }
 
   .btn-secondary {
-    @apply btn border border-line bg-white text-ink hover:border-brand-300 hover:bg-brand-50;
+    @apply btn border border-line bg-surface text-ink hover:border-brand-300 hover:bg-cream-100;
   }
 
   .btn-white {
-    @apply btn bg-white text-brand-900 shadow-soft hover:bg-brand-50;
+    @apply btn bg-cream-50 text-brand-800 shadow-soft hover:bg-cream-100;
   }
 
   .btn-ghost {
@@ -78,7 +78,7 @@ body {
   }
 
   .input {
-    @apply min-h-11 w-full rounded-[10px] border border-line bg-white px-3.5 py-2 text-sm text-ink placeholder:text-mute transition-[border-color,box-shadow] duration-150 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-100;
+    @apply min-h-11 w-full rounded-[10px] border border-line bg-surface px-3.5 py-2 text-sm text-ink placeholder:text-mute transition-[border-color,box-shadow] duration-150 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-100;
   }
 
   .label {
@@ -125,7 +125,7 @@ body {
   font-family: var(--font-inter), var(--font-noto-malayalam), sans-serif;
   border-radius: 12px;
   z-index: 0;
-  background: #e8f3e9;
+  background: #eef5ee;
 }
 
 .leaflet-control-attribution {
@@ -144,7 +144,7 @@ body {
   height: 30px;
   border-radius: 999px 999px 999px 4px;
   transform: rotate(-45deg);
-  background: #1f4f2b;
+  background: #8f3f2a;
   border: 2px solid white;
   box-shadow: 0 4px 10px rgb(12 36 20 / 0.28);
 }
@@ -179,5 +179,60 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Hero atmosphere: two slow mist layers and a few rising motes. */
+.mist-layer {
+  position: absolute;
+  inset: -12%;
+  pointer-events: none;
+  background: radial-gradient(45% 32% at 32% 64%, rgb(255 255 255 / 0.55), transparent 72%);
+  opacity: 0.5;
+  will-change: transform;
+  animation: mist-drift 26s var(--ease-out) infinite alternate;
+}
+
+.mist-two {
+  background: radial-gradient(38% 28% at 68% 72%, rgb(255 255 255 / 0.36), transparent 74%);
+  opacity: 0.4;
+  animation-duration: 38s;
+  animation-direction: alternate-reverse;
+}
+
+.mote {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgb(217 139 23 / 0.55);
+  box-shadow: 0 0 10px rgb(217 139 23 / 0.35);
+  pointer-events: none;
+  animation: mote-rise 11s linear infinite;
+}
+
+@keyframes mist-drift {
+  from {
+    transform: translate3d(-2%, 0, 0) scale(1.04);
+  }
+  to {
+    transform: translate3d(2%, -1.2%, 0) scale(1.12);
+  }
+}
+
+@keyframes mote-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  20% {
+    opacity: 0.55;
+  }
+  80% {
+    opacity: 0.4;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(8px, -80px, 0);
   }
 }

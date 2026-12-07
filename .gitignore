@@ -23,3 +23,6 @@ kocha-*.jpg
 test-animatic/
 test-mirror/
 *.mp4
+
+# Large AI source plates stay local; only optimized public/img files are committed.
+references/source-images/

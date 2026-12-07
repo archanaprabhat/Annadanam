@@ -1,31 +1,13 @@
 "use client";
 
-import dynamic from "next/dynamic";
+import Image from "next/image";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { SpotCard } from "@/lib/types";
-import { DISTRICTS, districtBySlug, districtSlug } from "@/lib/districts";
+import { districtSlug } from "@/lib/districts";
 import { cn, spotName } from "@/lib/utils";
 import { SpotCard as SpotCardView } from "./spot-card";
-import {
-  LocateIcon,
-  MapPinIcon,
-  SearchIcon,
-} from "./icons";
-
-const NearbyMap = dynamic(() => import("./nearby-map"), {
-  ssr: false,
-  loading: () => (
-    <div className="grid h-full min-h-[300px] place-items-center rounded-[12px] bg-brand-50 text-sm text-brand-800">
-      <MapLoading />
-    </div>
-  ),
-});
-
-function MapLoading() {
-  const t = useTranslations("nearby");
-  return <span>{t("loading")}</span>;
-}
+import { LocateIcon, SearchIcon } from "./icons";
 
 type SavedResults = {
   spots: SpotCard[];
@@ -54,7 +36,7 @@ function HighlightedTitle({ title, locale }: { title: string; locale: "ml" | "en
 export function HomeNearby({ cards }: { cards: SpotCard[] }) {
   const locale = useLocale() as "ml" | "en";
   const t = useTranslations();
-  const [district, setDistrict] = useState("Kannur");
+  const district = "Kannur";
   const [nearby, setNearby] = useState<SpotCard[] | null>(null);
   const [position, setPosition] = useState<{ lat: number; lng: number } | null>(null);
   const [radius, setRadius] = useState(25_000);
@@ -161,15 +143,6 @@ export function HomeNearby({ cards }: { cards: SpotCard[] }) {
     );
   }, [fetchNearby, radius]);
 
-  const chooseDistrict = (slug: string) => {
-    const selected = districtBySlug(slug);
-    if (!selected) return;
-    setDistrict(selected.name);
-    setNearby(null);
-    setPosition(null);
-    setDenied(false);
-  };
-
   const districtCards = useMemo(
     () =>
       cards
@@ -184,71 +157,50 @@ export function HomeNearby({ cards }: { cards: SpotCard[] }) {
     [visible, openNow],
   );
 
-  const mapSpots = useMemo(
-    () => filtered.filter((spot) => spot.lat !== null && spot.lng !== null),
-    [filtered],
-  );
-  const openCount = mapSpots.filter((spot) => spot.status === "open_now").length;
-
   const districtLabel = t(`districts.names.${districtSlug(district) ?? "kannur"}`);
-  const selectedDistrict = districtBySlug(districtSlug(district) ?? "kannur");
-  const focus = position ?? (selectedDistrict ? { lat: selectedDistrict.lat, lng: selectedDistrict.lng } : null);
 
   return (
     <>
-      <section className="pt-10 sm:pt-14">
-        <div className="container-page">
-          <div className="flex animate-rise-in flex-col items-center text-center">
-            <p className="section-kicker">
-              <span className="h-1.5 w-1.5 rounded-full bg-brand-600" />
-              {t("hero.eyebrow")}
-            </p>
+      <section className="relative overflow-hidden pt-24 sm:pt-28">
+        <div className="absolute inset-0 -z-10" aria-hidden="true">
+          <Image
+            src="/img/hero-dawn-2400.webp"
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-[68%_55%]"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-paper/92 via-paper/78 to-paper/25" />
+          <div className="mist-layer mist-one" />
+          <div className="mist-layer mist-two" />
+          <span className="mote" style={{ left: "16%", bottom: "18%" }} />
+          <span className="mote" style={{ left: "46%", bottom: "26%", animationDelay: "3s" }} />
+          <span className="mote" style={{ left: "72%", bottom: "14%", animationDelay: "6s" }} />
+        </div>
 
-            <h1 className="mt-6 max-w-[15ch] font-display text-[clamp(2.9rem,7.4vw,5.2rem)] font-normal leading-[0.98] tracking-[-0.03em] text-ink">
+        <div className="relative container-page pb-24 pt-10 sm:pb-32 sm:pt-16">
+          <div className="mx-auto flex max-w-3xl animate-rise-in flex-col items-center text-center">
+            <h1 className="max-w-[18ch] font-display text-[clamp(2.9rem,7.4vw,5.2rem)] font-normal leading-[0.98] tracking-[-0.03em] text-ink">
               <HighlightedTitle title={t("hero.title")} locale={locale} />
             </h1>
 
-            <p className="mt-6 max-w-[44ch] text-[15.5px] leading-[1.8] text-mute">
+            <p className="mt-6 max-w-[46ch] text-[15.5px] leading-[1.8] text-mute">
               {t("hero.subtitle")}
             </p>
 
-            <div className="mt-8 flex w-full max-w-xl flex-col gap-2.5 sm:flex-row sm:items-stretch sm:justify-center">
-              <button
-                type="button"
-                onClick={findNearMe}
-                disabled={loading}
-                className="btn-primary min-h-12 justify-center px-6 text-sm"
-              >
-                <LocateIcon className="h-4 w-4" />
-                {loading ? t("hero.locating") : t("hero.find")}
-              </button>
-
-              <label className="inline-flex min-h-12 items-center justify-between gap-2 rounded-full border border-line bg-white px-4 text-left transition-colors focus-within:border-brand-400 focus-within:ring-4 focus-within:ring-brand-100 sm:min-w-56">
-                <MapPinIcon className="h-4 w-4 shrink-0 text-brand-700" />
-                <span className="sr-only">{t("hero.districtLabel")}</span>
-                <select
-                  value={districtSlug(district) ?? "kannur"}
-                  onChange={(event) => chooseDistrict(event.target.value)}
-                  className="min-h-11 w-full min-w-0 bg-transparent text-[13.5px] font-medium text-ink focus:outline-none"
-                  aria-label={t("hero.districtLabel")}
-                >
-                  {DISTRICTS.map((item) => (
-                    <option key={item.slug} value={item.slug}>
-                      {t(`districts.names.${item.slug}`)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 font-mono text-[10.5px] uppercase tracking-[0.1em] text-mute">
-              <span>{t("hero.badgeDistricts")}</span>
-              <span className="hidden h-1 w-1 rounded-full bg-line sm:block" aria-hidden />
-              <span>{t("hero.badgeWelcome")}</span>
-            </div>
+            <button
+              type="button"
+              onClick={findNearMe}
+              disabled={loading}
+              className="btn-primary mt-8 min-h-12 justify-center px-6 text-sm"
+            >
+              <LocateIcon className="h-4 w-4" />
+              {loading ? t("hero.locating") : t("hero.find")}
+            </button>
 
             {denied && (
-              <p className="mt-5 max-w-md rounded-[10px] border border-line bg-white px-4 py-3 text-xs leading-5 text-mute">
+              <p className="mt-5 max-w-md rounded-[10px] border border-line bg-surface px-4 py-3 text-xs leading-5 text-mute">
                 {t("hero.permissionDenied")}
               </p>
             )}
@@ -258,44 +210,18 @@ export function HomeNearby({ cards }: { cards: SpotCard[] }) {
               </p>
             )}
           </div>
-
-          <div className="relative mt-10 sm:mt-14" style={{ animationDelay: "140ms" }}>
-            <div className="relative overflow-hidden rounded-[14px] border border-line bg-white p-1.5 shadow-soft">
-              <NearbyMap
-                spots={mapSpots}
-                label={t("hero.mapLabel")}
-                focus={focus}
-                height="clamp(300px, 50vw, 460px)"
-              />
-              <div className="pointer-events-none absolute left-4 top-4 flex flex-wrap items-center gap-2">
-                <span className="rounded-full border border-line bg-white/95 px-3 py-1.5 text-[11px] font-medium text-ink shadow-soft backdrop-blur">
-                  {districtLabel} · {mapSpots.length}
-                </span>
-                {openCount > 0 && (
-                  <span className="rounded-full bg-brand-800 px-3 py-1.5 text-[11px] font-medium text-white shadow-soft">
-                    {t("status.open_now")} · {openCount}
-                  </span>
-                )}
-              </div>
-              <a
-                href="#nearby"
-                className="absolute bottom-4 left-4 inline-flex min-h-11 items-center rounded-full bg-brand-800 px-4 text-[12px] font-medium text-white shadow-lift transition-colors hover:bg-brand-900"
-              >
-                {t("nearby.list")}
-              </a>
-            </div>
-          </div>
         </div>
+
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-paper"
+          aria-hidden="true"
+        />
       </section>
 
       <section id="nearby" className="container-page scroll-mt-24 py-14 sm:py-20">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="section-kicker">
-              <span className="h-1.5 w-1.5 rounded-full bg-brand-600" />
-              {districtLabel}
-            </p>
-            <h2 className="section-title mt-4">{t("nearby.title")}</h2>
+            <h2 className="section-title">{t("nearby.title")}</h2>
             <p className="section-subtitle" aria-live="polite">
               {nearby
                 ? t("nearby.resultsCount", { count: filtered.length })
@@ -311,7 +237,7 @@ export function HomeNearby({ cards }: { cards: SpotCard[] }) {
               "chip",
               openNow
                 ? "border-brand-800 bg-brand-800 text-white"
-                : "border-line bg-white text-mute hover:border-brand-300 hover:text-ink",
+                : "border-line bg-surface text-mute hover:border-brand-300 hover:text-ink",
             )}
           >
             <span className={cn("h-1.5 w-1.5 rounded-full", openNow ? "bg-white" : "bg-brand-600")} />

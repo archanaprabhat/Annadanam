@@ -24,7 +24,8 @@
     "calendar": "tsx supabase/seed/calendar/generate.ts",
     "seed": "tsx supabase/seed/seed.ts",
     "geocode": "tsx scripts/geocode.ts",
-    "icons": "tsx scripts/generate-icons.ts"
+    "icons": "tsx scripts/generate-icons.ts",
+    "images": "tsx scripts/prepare-images.ts"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",

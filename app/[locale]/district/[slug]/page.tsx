@@ -7,7 +7,7 @@ import { getDistrictData } from "@/lib/data";
 import { SpotCard } from "@/components/spot-card";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
-import { ArrowRightIcon, LeafIcon, MapPinIcon } from "@/components/icons";
+import { ArrowRightIcon, LeafIcon, MapIcon } from "@/components/icons";
 
 export const dynamic = "force-dynamic";
 
@@ -60,7 +60,7 @@ export default async function DistrictPage({
                 {districtName}
               </h1>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-white px-3 py-1.5 text-xs font-semibold text-brand-900">
-                <MapPinIcon className="h-3.5 w-3.5" />
+                <MapIcon className="h-3.5 w-3.5" />
                 {t("nearby.resultsCount", { count: data.cards.length })}
               </span>
             </div>

@@ -5,7 +5,7 @@ import { Link } from "@/i18n/navigation";
 import type { SpotCard as SpotCardType } from "@/lib/types";
 import { directionsUrl, formatDistance, formatIsoTime, spotName } from "@/lib/utils";
 import { StatusBadge, VerificationBadge } from "./badges";
-import { ArrowUpRightIcon, MapPinIcon, NavigationIcon } from "./icons";
+import { ArrowUpRightIcon, MapIcon, NavigationIcon } from "./icons";
 
 export function SpotCard({ spot }: { spot: SpotCardType }) {
   const locale = useLocale() as "ml" | "en";
@@ -48,7 +48,7 @@ export function SpotCard({ spot }: { spot: SpotCardType }) {
             </Link>
           </h3>
           <p className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-mute">
-            <MapPinIcon className="h-3.5 w-3.5 text-brand-600" />
+            <MapIcon className="h-3.5 w-3.5 text-brand-600" />
             {[spot.town, spot.district].filter(Boolean).join(", ")}
           </p>
         </div>

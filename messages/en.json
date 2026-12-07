@@ -20,16 +20,16 @@
   },
   "hero": {
     "title": "Where is annadanam today?",
-    "subtitle": "Free food served at temples across Kerala. Share your location or choose a district to see what is near you.",
+    "subtitle": "Find a nearby temple, kavu or ambalam and get directions.",
     "find": "Find food near me",
     "locating": "Finding your location…",
     "districtLabel": "Choose a district",
     "permissionDenied": "Location permission was denied. You can choose a district below.",
     "geoUnsupported": "Your browser cannot share location. Choose a district below.",
     "geoError": "We could not get your location. Please try again or choose a district.",
-    "eyebrow": "Kerala · temple annadanam",
+    "eyebrow": "Nearby, right now",
     "badgeDistricts": "14 districts",
-    "badgeWelcome": "Temples only",
+    "badgeWelcome": "Temples · kavus · ambalams",
     "mapLabel": "Map of temples serving annadanam"
   },
   "nearby": {
@@ -141,14 +141,16 @@
     "kicker": "Community",
     "whatsappCta": "Join the WhatsApp group",
     "whatsappSoon": "Group link coming soon",
-    "whatsappNote": "Free to join. Only temple food updates."
+    "whatsappNote": "Free to join. Only temple food updates.",
+    "correction": "Wrong info? Tell us.",
+    "correctionCta": "Tell us"
   },
   "footer": {
     "aboutTitle": "About",
     "aboutBody": "A community map of free annadanam served at Kerala temples. Every temple is checked before it is added, and every visitor is welcome.",
     "contactTitle": "Contact",
     "contact": "hello@annadanam.in",
-    "timings": "Timings can change. Please confirm locally.",
+    "timings": "Timings change. Call before you go.",
     "madeWith": "A community project for Kerala temples.",
     "status": "Kannur · community checked",
     "browseTitle": "Browse",

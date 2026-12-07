@@ -11,7 +11,7 @@ export async function DistrictGrid({ counts }: { counts: Record<string, number> 
     <section id="districts" className="container-page scroll-mt-24 py-14 sm:py-20">
       <div className="max-w-2xl">
         <p className="section-kicker">
-          <LeafIcon className="h-3.5 w-3.5" />
+          <LeafIcon className="h-3.5 w-3.5 text-leaf-600" />
           {t("title")}
         </p>
         <h2 className="section-title mt-3">{t("title")}</h2>
