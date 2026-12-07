@@ -7,12 +7,16 @@ import type { SpotCard } from "@/lib/types";
 import { DISTRICTS, districtBySlug, districtSlug } from "@/lib/districts";
 import { cn, spotName } from "@/lib/utils";
 import { SpotCard as SpotCardView } from "./spot-card";
-import { FilterIcon, ListIcon, LocateIcon, MapIcon, SearchIcon } from "./icons";
+import {
+  LocateIcon,
+  MapPinIcon,
+  SearchIcon,
+} from "./icons";
 
 const NearbyMap = dynamic(() => import("./nearby-map"), {
   ssr: false,
   loading: () => (
-    <div className="grid h-[340px] place-items-center rounded-2xl border border-stone-200 bg-stone-100 text-sm text-stone-500">
+    <div className="grid h-full min-h-[300px] place-items-center rounded-[12px] bg-brand-50 text-sm text-brand-800">
       <MapLoading />
     </div>
   ),
@@ -31,7 +35,21 @@ type SavedResults = {
   savedAt: string;
 };
 
-const STORAGE_KEY = "free-food-finder:last-nearby";
+const STORAGE_KEY = "annadanam:last-nearby";
+
+/** Only the word "annadanam" is tinted, so the headline stays one colour. */
+function HighlightedTitle({ title, locale }: { title: string; locale: "ml" | "en" }) {
+  const phrase = locale === "ml" ? "അന്നദാനം" : "annadanam";
+  const index = title.toLowerCase().indexOf(phrase.toLowerCase());
+  if (index === -1) return <>{title}</>;
+  return (
+    <>
+      {title.slice(0, index)}
+      <span className="text-brand-700">{title.slice(index, index + phrase.length)}</span>
+      {title.slice(index + phrase.length)}
+    </>
+  );
+}
 
 export function HomeNearby({ cards }: { cards: SpotCard[] }) {
   const locale = useLocale() as "ml" | "en";
@@ -40,14 +58,11 @@ export function HomeNearby({ cards }: { cards: SpotCard[] }) {
   const [nearby, setNearby] = useState<SpotCard[] | null>(null);
   const [position, setPosition] = useState<{ lat: number; lng: number } | null>(null);
   const [radius, setRadius] = useState(25_000);
-  const [mode, setMode] = useState<"list" | "map">("list");
   const [loading, setLoading] = useState(false);
   const [denied, setDenied] = useState(false);
   const [error, setError] = useState(false);
   const [offline, setOffline] = useState(false);
   const [openNow, setOpenNow] = useState(false);
-  const [meal, setMeal] = useState("all");
-  const [spotType, setSpotType] = useState("all");
 
   const loadSaved = useCallback(() => {
     try {
@@ -165,218 +180,171 @@ export function HomeNearby({ cards }: { cards: SpotCard[] }) {
 
   const visible = nearby ?? districtCards;
   const filtered = useMemo(
-    () =>
-      visible.filter((spot) => {
-        if (openNow && spot.status !== "open_now") return false;
-        if (meal !== "all" && spot.meal !== meal) return false;
-        if (spotType !== "all" && spot.type !== spotType) return false;
-        return true;
-      }),
-    [visible, openNow, meal, spotType],
+    () => (openNow ? visible.filter((spot) => spot.status === "open_now") : visible),
+    [visible, openNow],
   );
 
-  const hasFilters = openNow || meal !== "all" || spotType !== "all";
+  const mapSpots = useMemo(
+    () => filtered.filter((spot) => spot.lat !== null && spot.lng !== null),
+    [filtered],
+  );
+  const openCount = mapSpots.filter((spot) => spot.status === "open_now").length;
+
   const districtLabel = t(`districts.names.${districtSlug(district) ?? "kannur"}`);
+  const selectedDistrict = districtBySlug(districtSlug(district) ?? "kannur");
+  const focus = position ?? (selectedDistrict ? { lat: selectedDistrict.lat, lng: selectedDistrict.lng } : null);
 
   return (
     <>
-      <section className="relative overflow-hidden border-b border-amber-100 bg-gradient-to-b from-amber-50 via-orange-50 to-[#fffaf3]">
-        <div className="container-page py-10 sm:py-14">
-          <div className="max-w-2xl">
-            <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-stone-950 sm:text-5xl">
-              {t("hero.title")}
+      <section className="pt-10 sm:pt-14">
+        <div className="container-page">
+          <div className="flex animate-rise-in flex-col items-center text-center">
+            <p className="section-kicker">
+              <span className="h-1.5 w-1.5 rounded-full bg-brand-600" />
+              {t("hero.eyebrow")}
+            </p>
+
+            <h1 className="mt-6 max-w-[15ch] font-display text-[clamp(2.9rem,7.4vw,5.2rem)] font-normal leading-[0.98] tracking-[-0.03em] text-ink">
+              <HighlightedTitle title={t("hero.title")} locale={locale} />
             </h1>
-            <p className="mt-3 max-w-xl text-sm leading-6 text-stone-700 sm:text-base">
+
+            <p className="mt-6 max-w-[44ch] text-[15.5px] leading-[1.8] text-mute">
               {t("hero.subtitle")}
             </p>
-          </div>
 
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <button
-              type="button"
-              onClick={findNearMe}
-              disabled={loading}
-              className="btn-primary min-h-12 justify-center px-5 text-base shadow-sm"
-            >
-              <LocateIcon className="h-5 w-5" />
-              {loading ? t("hero.locating") : t("hero.find")}
-            </button>
-            <label className="flex min-h-12 items-center gap-2 rounded-xl border border-stone-300 bg-white px-3 text-sm text-stone-700 shadow-sm">
-              <span className="sr-only">{t("hero.districtLabel")}</span>
-              <select
-                value={districtSlug(district) ?? "kannur"}
-                onChange={(event) => chooseDistrict(event.target.value)}
-                className="min-h-11 flex-1 bg-transparent pr-6 text-sm font-medium text-stone-900 focus:outline-none"
+            <div className="mt-8 flex w-full max-w-xl flex-col gap-2.5 sm:flex-row sm:items-stretch sm:justify-center">
+              <button
+                type="button"
+                onClick={findNearMe}
+                disabled={loading}
+                className="btn-primary min-h-12 justify-center px-6 text-sm"
               >
-                {DISTRICTS.map((item) => (
-                  <option key={item.slug} value={item.slug}>
-                    {t(`districts.names.${item.slug}`)}
-                  </option>
-                ))}
-              </select>
-            </label>
+                <LocateIcon className="h-4 w-4" />
+                {loading ? t("hero.locating") : t("hero.find")}
+              </button>
+
+              <label className="inline-flex min-h-12 items-center justify-between gap-2 rounded-full border border-line bg-white px-4 text-left transition-colors focus-within:border-brand-400 focus-within:ring-4 focus-within:ring-brand-100 sm:min-w-56">
+                <MapPinIcon className="h-4 w-4 shrink-0 text-brand-700" />
+                <span className="sr-only">{t("hero.districtLabel")}</span>
+                <select
+                  value={districtSlug(district) ?? "kannur"}
+                  onChange={(event) => chooseDistrict(event.target.value)}
+                  className="min-h-11 w-full min-w-0 bg-transparent text-[13.5px] font-medium text-ink focus:outline-none"
+                  aria-label={t("hero.districtLabel")}
+                >
+                  {DISTRICTS.map((item) => (
+                    <option key={item.slug} value={item.slug}>
+                      {t(`districts.names.${item.slug}`)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 font-mono text-[10.5px] uppercase tracking-[0.1em] text-mute">
+              <span>{t("hero.badgeDistricts")}</span>
+              <span className="hidden h-1 w-1 rounded-full bg-line sm:block" aria-hidden />
+              <span>{t("hero.badgeWelcome")}</span>
+            </div>
+
+            {denied && (
+              <p className="mt-5 max-w-md rounded-[10px] border border-line bg-white px-4 py-3 text-xs leading-5 text-mute">
+                {t("hero.permissionDenied")}
+              </p>
+            )}
+            {error && (
+              <p className="mt-5 rounded-[10px] border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-800">
+                {t("nearby.loadError")}
+              </p>
+            )}
           </div>
 
-          {denied && (
-            <p className="mt-3 max-w-md rounded-xl bg-white/80 px-3 py-2 text-xs leading-5 text-stone-700">
-              {t("hero.permissionDenied")}
-            </p>
-          )}
-          {error && (
-            <p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-xs font-medium text-red-800">
-              {t("nearby.loadError")}
-            </p>
-          )}
+          <div className="relative mt-10 sm:mt-14" style={{ animationDelay: "140ms" }}>
+            <div className="relative overflow-hidden rounded-[14px] border border-line bg-white p-1.5 shadow-soft">
+              <NearbyMap
+                spots={mapSpots}
+                label={t("hero.mapLabel")}
+                focus={focus}
+                height="clamp(300px, 50vw, 460px)"
+              />
+              <div className="pointer-events-none absolute left-4 top-4 flex flex-wrap items-center gap-2">
+                <span className="rounded-full border border-line bg-white/95 px-3 py-1.5 text-[11px] font-medium text-ink shadow-soft backdrop-blur">
+                  {districtLabel} · {mapSpots.length}
+                </span>
+                {openCount > 0 && (
+                  <span className="rounded-full bg-brand-800 px-3 py-1.5 text-[11px] font-medium text-white shadow-soft">
+                    {t("status.open_now")} · {openCount}
+                  </span>
+                )}
+              </div>
+              <a
+                href="#nearby"
+                className="absolute bottom-4 left-4 inline-flex min-h-11 items-center rounded-full bg-brand-800 px-4 text-[12px] font-medium text-white shadow-lift transition-colors hover:bg-brand-900"
+              >
+                {t("nearby.list")}
+              </a>
+            </div>
+          </div>
         </div>
       </section>
 
-      <section id="nearby" className="container-page py-8">
-        <div className="flex flex-wrap items-end justify-between gap-3">
+      <section id="nearby" className="container-page scroll-mt-24 py-14 sm:py-20">
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h2 className="section-title">{t("nearby.title")}</h2>
-            <p className="section-subtitle">
+            <p className="section-kicker">
+              <span className="h-1.5 w-1.5 rounded-full bg-brand-600" />
+              {districtLabel}
+            </p>
+            <h2 className="section-title mt-4">{t("nearby.title")}</h2>
+            <p className="section-subtitle" aria-live="polite">
               {nearby
                 ? t("nearby.resultsCount", { count: filtered.length })
                 : t("nearby.districtIntro", { district: districtLabel })}
             </p>
           </div>
-          <div className="inline-flex rounded-xl border border-stone-300 bg-white p-1">
-            <button
-              type="button"
-              onClick={() => setMode("list")}
-              aria-pressed={mode === "list"}
-              className={cn(
-                "inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold",
-                mode === "list" ? "bg-stone-900 text-white" : "text-stone-600",
-              )}
-            >
-              <ListIcon className="h-4 w-4" />
-              {t("nearby.list")}
-            </button>
-            <button
-              type="button"
-              onClick={() => setMode("map")}
-              aria-pressed={mode === "map"}
-              className={cn(
-                "inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold",
-                mode === "map" ? "bg-stone-900 text-white" : "text-stone-600",
-              )}
-            >
-              <MapIcon className="h-4 w-4" />
-              {t("nearby.map")}
-            </button>
-          </div>
-        </div>
 
-        {offline && (
-          <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm font-medium text-amber-900">
-            {t("nearby.offline")}
-          </p>
-        )}
-
-        <div className="mt-4 flex flex-col gap-2 rounded-2xl border border-stone-200 bg-white/80 p-3 sm:flex-row sm:items-center">
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-stone-500">
-            <FilterIcon className="h-4 w-4" />
-            {t("nearby.filters")}
-          </span>
           <button
             type="button"
             onClick={() => setOpenNow((value) => !value)}
             aria-pressed={openNow}
             className={cn(
-              "chip min-h-11",
+              "chip",
               openNow
-                ? "border-emerald-600 bg-emerald-50 text-emerald-800"
-                : "border-stone-300 bg-white text-stone-700",
+                ? "border-brand-800 bg-brand-800 text-white"
+                : "border-line bg-white text-mute hover:border-brand-300 hover:text-ink",
             )}
           >
-            <span className="h-2 w-2 rounded-full bg-emerald-600" />
+            <span className={cn("h-1.5 w-1.5 rounded-full", openNow ? "bg-white" : "bg-brand-600")} />
             {t("nearby.openNow")}
           </button>
-          <label className="sr-only" htmlFor="meal-filter">
-            {t("nearby.mealType")}
-          </label>
-          <select
-            id="meal-filter"
-            value={meal}
-            onChange={(event) => setMeal(event.target.value)}
-            className="input min-h-11 flex-1 py-1.5 text-xs sm:max-w-44"
-          >
-            <option value="all">
-              {t("nearby.mealType")}: {t("nearby.all")}
-            </option>
-            {(["breakfast", "lunch", "dinner", "snack", "kanji", "other"] as const).map((value) => (
-              <option key={value} value={value}>
-                {t(`meal.${value}`)}
-              </option>
-            ))}
-          </select>
-          <label className="sr-only" htmlFor="type-filter">
-            {t("nearby.spotType")}
-          </label>
-          <select
-            id="type-filter"
-            value={spotType}
-            onChange={(event) => setSpotType(event.target.value)}
-            className="input min-h-11 flex-1 py-1.5 text-xs sm:max-w-44"
-          >
-            <option value="all">
-              {t("nearby.spotType")}: {t("nearby.all")}
-            </option>
-            {(
-              ["temple", "church", "mosque", "gurudwara", "ashram", "ngo", "community_kitchen", "other"] as const
-            ).map((value) => (
-              <option key={value} value={value}>
-                {t(`spotType.${value}`)}
-              </option>
-            ))}
-          </select>
-          {hasFilters && (
-            <button
-              type="button"
-              onClick={() => {
-                setOpenNow(false);
-                setMeal("all");
-                setSpotType("all");
-              }}
-              className="btn-ghost min-h-11 px-2 text-xs"
-            >
-              {t("nearby.clearFilters")}
-            </button>
-          )}
         </div>
 
-        {mode === "map" ? (
-          <div className="mt-4">
-            {filtered.some((spot) => spot.lat !== null) ? (
-              <NearbyMap
-                spots={filtered}
-                label={t("nearby.mapLabel")}
-                focus={position}
-              />
-            ) : (
-              <div className="card grid h-48 place-items-center p-6 text-center text-sm text-stone-600">
-                {t("nearby.noMapPins")}
-              </div>
-            )}
-          </div>
-        ) : filtered.length > 0 ? (
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        {offline && (
+          <p className="mt-6 flex items-center gap-2 rounded-[10px] border border-brand-200 bg-brand-50 px-4 py-3 text-sm font-medium text-brand-900">
+            <span className="h-2 w-2 rounded-full bg-brand-600" />
+            {t("nearby.offline")}
+          </p>
+        )}
+
+        {filtered.length > 0 ? (
+          <div className="mt-8 grid gap-4 sm:grid-cols-2">
             {filtered.map((spot) => (
               <SpotCardView key={spot.id} spot={spot} />
             ))}
           </div>
         ) : (
-          <div className="card mt-4 p-6 text-center">
-            <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-amber-100 text-brand-800">
-              <SearchIcon className="h-6 w-6" />
+          <div className="card mt-8 p-8 text-center sm:p-12">
+            <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-brand-100 text-brand-800">
+              <SearchIcon className="h-7 w-7" />
             </span>
-            <h3 className="mt-3 text-base font-bold">{t("nearby.emptyTitle")}</h3>
-            <p className="mx-auto mt-1 max-w-sm text-sm text-stone-600">
+            <h3 className="mt-4 font-display text-2xl font-normal text-ink">
+              {t("nearby.emptyTitle")}
+            </h3>
+            <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-mute">
               {t("nearby.emptyBody")}
             </p>
-            <div className="mt-4 flex flex-col items-center justify-center gap-2 sm:flex-row">
-              <label className="text-sm text-stone-700" htmlFor="radius">
+            <div className="mt-5 flex flex-col items-center justify-center gap-2 sm:flex-row">
+              <label className="text-sm text-mute" htmlFor="radius">
                 {t("nearby.radius")}
               </label>
               <select
@@ -400,7 +368,7 @@ export function HomeNearby({ cards }: { cards: SpotCard[] }) {
               )}
             </div>
             {!nearby && (
-              <p className="mt-4 text-xs text-stone-500">{t("nearby.shareLocation")}</p>
+              <p className="mt-5 text-xs text-mute">{t("nearby.shareLocation")}</p>
             )}
           </div>
         )}

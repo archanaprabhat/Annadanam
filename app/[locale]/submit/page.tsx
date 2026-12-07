@@ -35,7 +35,7 @@ export default async function SubmitPage({
       <SiteHeader />
       <main className="container-page py-8">
         {mode === "edit" && !spot ? (
-          <div className="card mx-auto max-w-lg p-6 text-center text-sm text-stone-600">
+          <div className="card mx-auto max-w-lg p-6 text-center text-sm text-mute">
             {t("error")}
           </div>
         ) : (

@@ -37,8 +37,8 @@ export function ScheduleBuilder({
     <div>
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="text-lg font-bold">{t("submit.schedule.title")}</h2>
-          <p className="mt-1 text-sm text-stone-600">{t("submit.schedule.help")}</p>
+          <h2 className="font-display text-lg font-semibold text-ink">{t("submit.schedule.title")}</h2>
+          <p className="mt-1 text-sm text-mute">{t("submit.schedule.help")}</p>
         </div>
         <button type="button" onClick={() => onChange([...rules, emptyRule()])} className="btn-secondary shrink-0 text-xs">
           <PlusIcon className="h-4 w-4" />
@@ -47,16 +47,16 @@ export function ScheduleBuilder({
       </div>
 
       {rules.length === 0 ? (
-        <p className="mt-3 rounded-xl border border-dashed border-stone-300 bg-stone-50 px-3 py-3 text-sm text-stone-600">
+        <p className="mt-3 rounded-xl border border-dashed border-line bg-paper px-3 py-3 text-sm text-mute">
           {t("submit.schedule.empty")}
         </p>
       ) : (
         <div className="mt-3 space-y-3">
           {rules.map((rule, index) => (
-            <fieldset key={index} className="rounded-2xl border border-stone-200 bg-stone-50/60 p-3">
+            <fieldset key={index} className="rounded-[12px] border border-line bg-paper/60 p-3">
               <legend className="sr-only">{`${t("submit.schedule.title")} ${index + 1}`}</legend>
               <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-stone-500">
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-mute">
                   <UtensilsIcon className="h-4 w-4" />
                   {`#${index + 1}`}
                 </span>
@@ -99,7 +99,7 @@ export function ScheduleBuilder({
                             className={
                               checked
                                 ? "chip min-h-11 cursor-pointer border-brand-600 bg-brand-50 text-brand-900"
-                                : "chip min-h-11 cursor-pointer border-stone-300 bg-white text-stone-700"
+                                : "chip min-h-11 cursor-pointer border-line bg-white text-mute"
                             }
                           >
                             <input
@@ -199,7 +199,7 @@ export function ScheduleBuilder({
                       }
                       className="input"
                     />
-                    <span className="mt-1 block text-xs text-stone-500">
+                    <span className="mt-1 block text-xs text-mute">
                       {t("submit.schedule.mlDayHint")}
                     </span>
                   </label>
@@ -324,12 +324,12 @@ export function ScheduleBuilder({
                   </select>
                 </label>
 
-                <label className="flex min-h-11 items-center gap-2 text-sm text-stone-800 sm:col-span-2">
+                <label className="flex min-h-11 items-center gap-2 text-sm text-ink sm:col-span-2">
                   <input
                     type="checkbox"
                     checked={rule.time_is_approx}
                     onChange={(event) => update(index, { time_is_approx: event.target.checked })}
-                    className="h-5 w-5 rounded border-stone-300 text-brand-700 focus:ring-brand-500"
+                    className="h-5 w-5 rounded border-line text-brand-700 focus:ring-brand-500"
                   />
                   {t("submit.schedule.approximate")}
                 </label>

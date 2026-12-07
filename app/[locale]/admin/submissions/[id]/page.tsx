@@ -27,24 +27,24 @@ export default async function AdminSubmissionPage({
       <div className="flex flex-wrap items-center gap-3">
         <Link
           href="/admin"
-          className="inline-flex min-h-11 items-center text-sm font-medium text-stone-600 hover:text-brand-800"
+          className="inline-flex min-h-11 items-center text-sm font-medium text-mute hover:text-brand-800"
         >
           ← {t("backToQueue")}
         </Link>
-        <span className="badge bg-stone-100 text-stone-700">{t(`kind.${submission.kind}`)}</span>
-        <span className="text-xs text-stone-500">
+        <span className="badge bg-brand-50 text-mute">{t(`kind.${submission.kind}`)}</span>
+        <span className="text-xs text-mute">
           {formatDateTime(submission.created_at, locale as "ml" | "en")} ·{" "}
           {submission.submitted_by.slice(0, 8)}
         </span>
       </div>
 
-      <h1 className="mt-2 text-2xl font-extrabold tracking-tight">
+      <h1 className="mt-2 font-display text-2xl font-semibold tracking-[-0.02em] text-ink">
         {t("reviewTitle")}: {submissionName(submission)}
       </h1>
 
       {currentSpot && (
-        <div className="mt-2 flex flex-wrap items-center gap-3 rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm">
-          <span className="text-stone-500">{t("currentSpot")}:</span>
+        <div className="mt-2 flex flex-wrap items-center gap-3 rounded-xl border border-line bg-white px-3 py-2 text-sm">
+          <span className="text-mute">{t("currentSpot")}:</span>
           <span className="font-medium">{spotName(locale as "ml" | "en", currentSpot)}</span>
           <Link
             href={`/spot/${currentSpot.slug}`}

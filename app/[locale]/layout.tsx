@@ -2,16 +2,41 @@ import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
-import { Noto_Sans_Malayalam } from "next/font/google";
+import {
+  Inter,
+  Instrument_Serif,
+  Noto_Sans_Malayalam,
+  Noto_Serif_Malayalam,
+} from "next/font/google";
 import { routing } from "@/i18n/routing";
 import { ServiceWorkerRegister } from "@/components/service-worker-register";
 import "leaflet/dist/leaflet.css";
 import "../globals.css";
 
-const noto = Noto_Sans_Malayalam({
+const notoSans = Noto_Sans_Malayalam({
   subsets: ["malayalam"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-noto-malayalam",
+  display: "swap",
+});
+
+const notoSerif = Noto_Serif_Malayalam({
+  subsets: ["malayalam"],
+  weight: ["400", "500", "600"],
+  variable: "--font-noto-serif-malayalam",
+  display: "swap",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+const instrument = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-instrument-serif",
   display: "swap",
 });
 
@@ -52,7 +77,7 @@ export async function generateMetadata({
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#B45309",
+  themeColor: "#1f4f2b",
 };
 
 export default async function LocaleLayout({
@@ -68,8 +93,11 @@ export default async function LocaleLayout({
   const messages = await getMessages();
 
   return (
-    <html lang={locale} className={noto.variable}>
-      <body className="min-h-dvh font-sans">
+    <html
+      lang={locale}
+      className={`${notoSans.variable} ${notoSerif.variable} ${inter.variable} ${instrument.variable}`}
+    >
+      <body className="min-h-dvh bg-paper font-sans text-ink">
         <NextIntlClientProvider messages={messages} timeZone="Asia/Kolkata">
           <ServiceWorkerRegister />
           {children}

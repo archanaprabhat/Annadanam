@@ -2,15 +2,15 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Free Food Finder",
-    short_name: "Free Food",
-    description: "A community map of places in Kerala where anyone can get a free meal.",
+    name: "Annadanam",
+    short_name: "Annadanam",
+    description: "Find temples in Kerala serving free annadanam today.",
     start_url: "/ml",
     scope: "/",
     display: "standalone",
     orientation: "portrait",
-    background_color: "#FFFAF3",
-    theme_color: "#B45309",
+    background_color: "#ffffff",
+    theme_color: "#1f4f2b",
     lang: "ml",
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },

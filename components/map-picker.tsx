@@ -8,7 +8,7 @@ import type { LatLng } from "./map-picker-inner";
 
 const MapPickerInner = dynamic(() => import("./map-picker-inner"), {
   ssr: false,
-  loading: () => <div className="h-[260px] rounded-2xl bg-stone-100" />,
+  loading: () => <div className="h-[260px] rounded-[12px] bg-brand-50" />,
 });
 
 export function MapPicker({
@@ -46,8 +46,8 @@ export function MapPicker({
     <div>
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="text-sm font-medium text-stone-800">{t("label")}</p>
-          <p className="text-xs text-stone-500">{t("help")}</p>
+          <p className="text-sm font-medium text-ink">{t("label")}</p>
+          <p className="text-xs text-mute">{t("help")}</p>
         </div>
         <button
           type="button"
@@ -60,7 +60,7 @@ export function MapPicker({
         </button>
       </div>
       <MapPickerInner value={value} onChange={onChange} />
-      <p className="mt-2 flex items-center gap-1 text-xs text-stone-600">
+      <p className="mt-2 flex items-center gap-1 text-xs text-mute">
         <MapPinIcon className="h-3.5 w-3.5" />
         {value ? t("pinSet") : t("noPin")}
       </p>

@@ -8,14 +8,14 @@ test("home loads, language switches, and a spot opens", async ({ page }) => {
 
   await page.goto("/ml");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "വിശക്കുന്നവർക്ക് സൗജന്യ ഭക്ഷണം",
+    "ഇന്ന് എവിടെ അന്നദാനം",
   );
 
   // The locale toggle is a link to the same path in the other language.
   await page.getByRole("link", { name: "EN", exact: true }).click();
   await expect(page).toHaveURL(/\/en$/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "Free food near you",
+    "Where is annadanam today",
   );
 
   const spotLink = page.locator('a[href*="/spot/"]').first();

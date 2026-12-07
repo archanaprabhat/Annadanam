@@ -44,6 +44,7 @@ describe("translations", () => {
       "rule.exact",
       "rule.when",
       "rule.line",
+      "footer.copyright",
     ]);
     for (const [key, value] of ml) {
       if (allowedLatin.has(key)) continue;

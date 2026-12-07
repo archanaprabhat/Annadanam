@@ -18,7 +18,14 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { VerificationBadge } from "@/components/badges";
 import { SpotMap } from "@/components/spot-map";
-import { BowlIcon, ClockIcon, MapPinIcon, NavigationIcon, PhoneIcon, ShareIcon } from "@/components/icons";
+import {
+  ClockIcon,
+  LeafIcon,
+  MapPinIcon,
+  NavigationIcon,
+  PhoneIcon,
+  ShareIcon,
+} from "@/components/icons";
 
 export const dynamic = "force-dynamic";
 
@@ -52,59 +59,73 @@ export default async function SpotPage({
   const description = localized(appLocale, spot.description_ml, spot.description_en);
   const address = localized(appLocale, spot.address_ml, spot.address_en);
   const photo = photoUrl(spot.photo_path);
+  const district = districtSlug(spot.district);
 
   return (
     <>
       <SiteHeader />
-      <main className="container-page py-6">
+      <main className="container-page py-6 sm:py-8">
         <Link
-          href={districtSlug(spot.district) ? `/district/${districtSlug(spot.district)}` : "/"}
-          className="inline-flex min-h-11 items-center text-sm font-medium text-stone-600 hover:text-brand-800"
+          href={district ? `/district/${district}` : "/"}
+          className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-mute transition-colors hover:text-brand-800"
         >
-          ← {t("spot.district")}: {spot.district}
+          <MapPinIcon className="h-4 w-4 text-brand-600" />
+          {t("spot.district")}: {spot.district}
         </Link>
 
-        <div className="mt-2 grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="badge bg-stone-100 text-stone-700">{t(`spotType.${spot.type}`)}</span>
-              <VerificationBadge verification={spot.verification} />
-            </div>
-            <h1 className="mt-2 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
-              {name}
-            </h1>
-            <p className="mt-1 flex items-center gap-1.5 text-sm text-stone-600">
-              <MapPinIcon className="h-4 w-4 text-brand-700" />
-              {[spot.town, spot.district].filter(Boolean).join(", ")}
-            </p>
+        <header className="mt-3 rounded-[16px] border border-brand-100 bg-paper p-6 sm:p-8">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="badge bg-white text-brand-800 ring-1 ring-brand-200">
+              {t(`spotType.${spot.type}`)}
+            </span>
+            <VerificationBadge verification={spot.verification} />
+          </div>
 
-            <div className="mt-5 flex flex-col gap-2 sm:flex-row">
+          <div className="mt-4 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+            <div className="min-w-0">
+              <h1 className="font-display text-4xl font-semibold leading-[1.08] tracking-[-0.03em] text-ink sm:text-5xl">
+                {name}
+              </h1>
+              <p className="mt-3 flex items-center gap-1.5 text-sm text-mute">
+                <MapPinIcon className="h-4 w-4 text-brand-700" />
+                {[spot.town, spot.district].filter(Boolean).join(", ")}
+              </p>
+            </div>
+
+            <div className="flex flex-col gap-2 sm:flex-row lg:shrink-0">
               <a
                 href={directionsUrl(spot, appLocale)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-primary"
               >
-                <NavigationIcon className="h-5 w-5" />
+                <NavigationIcon className="h-4 w-4" />
                 {t("spot.directions")}
               </a>
               <Link
                 href={`/submit?kind=edit_spot&spot=${spot.slug}`}
                 className="btn-secondary"
               >
-                <ShareIcon className="h-5 w-5" />
+                <ShareIcon className="h-4 w-4" />
                 {t("spot.suggest")}
               </Link>
               {spot.phone && (
-                <a href={`tel:${spot.phone.replace(/[^\d+]/g, "")}`} className="btn-secondary">
-                  <PhoneIcon className="h-5 w-5" />
+                <a
+                  href={`tel:${spot.phone.replace(/[^\d+]/g, "")}`}
+                  className="btn-secondary"
+                >
+                  <PhoneIcon className="h-4 w-4" />
                   {t("spot.call", { phone: spot.phone })}
                 </a>
               )}
             </div>
+          </div>
+        </header>
 
+        <div className="mt-6 grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+          <div className="min-w-0">
             {photo ? (
-              <div className="mt-6 overflow-hidden rounded-2xl border border-stone-200 bg-stone-100">
+              <div className="overflow-hidden rounded-[14px] border border-line bg-brand-50">
                 <Image
                   src={photo}
                   alt={t("spot.photoAlt", { name })}
@@ -115,55 +136,75 @@ export default async function SpotPage({
                 />
               </div>
             ) : (
-              <div className="mt-6 grid h-44 place-items-center rounded-2xl border border-dashed border-stone-300 bg-white text-center text-sm text-stone-500">
-                <div>
-                  <BowlIcon className="mx-auto h-8 w-8 text-brand-700" />
-                  <p className="mt-2">{t("spot.noPhoto")}</p>
+              <div className="relative grid h-48 place-items-center overflow-hidden rounded-[14px] border border-brand-100 bg-brand-50 text-center">
+                <LeafIcon
+                  className="pointer-events-none absolute -bottom-6 -right-6 h-40 w-40 rotate-[-12deg] text-brand-200/60"
+                  strokeWidth={1}
+                />
+                <div className="relative">
+                  <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-white text-brand-700 shadow-soft">
+                    <LeafIcon className="h-6 w-6" />
+                  </span>
+                  <p className="mt-3 text-sm text-mute">{t("spot.noPhoto")}</p>
                 </div>
               </div>
             )}
 
             {description && (
               <section className="mt-6">
-                <h2 className="text-lg font-bold">{t("spot.about")}</h2>
-                <p className="mt-2 whitespace-pre-line text-sm leading-6 text-stone-700">{description}</p>
+                <h2 className="font-display text-xl font-semibold tracking-[-0.01em] text-ink">
+                  {t("spot.about")}
+                </h2>
+                <p className="mt-2 whitespace-pre-line text-sm leading-7 text-mute">
+                  {description}
+                </p>
               </section>
             )}
 
-            <section className="mt-6">
-              <h2 className="flex items-center gap-2 text-lg font-bold">
+            <section className="mt-6 rounded-[14px] border border-line bg-white p-5 shadow-soft sm:p-6">
+              <h2 className="flex items-center gap-2 font-display text-xl font-semibold tracking-[-0.01em] text-ink">
                 <ClockIcon className="h-5 w-5 text-brand-700" />
                 {t("spot.schedule")}
               </h2>
               {spot.schedules.length === 0 ? (
-                <p className="mt-2 rounded-xl bg-stone-100 px-3 py-2 text-sm text-stone-600">
+                <p className="mt-3 rounded-[12px] bg-brand-50 px-4 py-3 text-sm text-mute">
                   {t("spot.noSchedule")}
                 </p>
               ) : (
-                <ul className="mt-2 divide-y divide-stone-100 rounded-2xl border border-stone-200 bg-white">
+                <ul className="mt-4 space-y-3">
                   {spot.schedules.map((rule) => {
-                    const description = describeRule(rule, appLocale, t);
+                    const ruleText = describeRule(rule, appLocale, t);
                     const note = localized(appLocale, rule.note_ml, rule.note_en);
                     return (
-                      <li key={rule.id} className="px-4 py-3 text-sm">
-                        <p className="font-medium text-stone-900">{description.line}</p>
-                        {note && <p className="mt-1 text-xs leading-5 text-stone-600">{note}</p>}
+                      <li
+                        key={rule.id}
+                        className="flex gap-3 rounded-[12px] bg-brand-50/60 px-4 py-3 text-sm"
+                      >
+                        <LeafIcon className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
+                        <div>
+                          <p className="font-medium text-ink">{ruleText.line}</p>
+                          {note && (
+                            <p className="mt-1 text-xs leading-5 text-mute">{note}</p>
+                          )}
+                        </div>
                       </li>
                     );
                   })}
                 </ul>
               )}
-              <p className="mt-2 text-xs text-stone-500">{t("spot.timingsNote")}</p>
+              <p className="mt-3 text-xs text-mute">{t("spot.timingsNote")}</p>
             </section>
 
             <section className="mt-6">
-              <h2 className="text-lg font-bold">{t("spot.events")}</h2>
+              <h2 className="font-display text-xl font-semibold tracking-[-0.01em] text-ink">
+                {t("spot.events")}
+              </h2>
               {spot.events.length === 0 ? (
-                <p className="mt-2 rounded-xl bg-stone-100 px-3 py-2 text-sm text-stone-600">
+                <p className="mt-3 rounded-[12px] bg-brand-50 px-4 py-3 text-sm text-mute">
                   {t("spot.noEvents")}
                 </p>
               ) : (
-                <ul className="mt-2 space-y-2">
+                <ul className="mt-3 space-y-3">
                   {spot.events.map((event) => {
                     const title =
                       localized(appLocale, event.title_ml, event.title_en) || t(`meal.${event.meal}`);
@@ -173,29 +214,31 @@ export default async function SpotPage({
                         key={event.id}
                         className={
                           event.is_closure
-                            ? "rounded-2xl border border-red-200 bg-red-50 p-4"
-                            : "rounded-2xl border border-amber-200 bg-amber-50 p-4"
+                            ? "rounded-[12px] border border-red-200 bg-red-50 p-4"
+                            : "rounded-[12px] border border-brand-200 bg-brand-50 p-4"
                         }
                       >
                         <div className="flex items-start justify-between gap-2">
-                          <p className="font-semibold">{title}</p>
+                          <p className="font-semibold text-ink">{title}</p>
                           <span
                             className={
                               event.is_closure
                                 ? "badge bg-red-100 text-red-800"
-                                : "badge bg-amber-100 text-amber-900"
+                                : "badge bg-brand-700 text-white"
                             }
                           >
                             {event.is_closure ? t("spot.closure") : t("week.eventBadge")}
                           </span>
                         </div>
-                        <p className="mt-1 text-xs text-stone-700">
+                        <p className="mt-1.5 text-xs text-mute">
                           {formatDateRange(event.starts_at, event.ends_at, appLocale)}
                           {event.daily_start && event.daily_end
                             ? ` · ${window}`
                             : ` · ${formatDateTime(event.starts_at, appLocale)} – ${formatDateTime(event.ends_at, appLocale)}`}
                         </p>
-                        <p className="mt-1 text-xs font-medium text-stone-700">{t(`meal.${event.meal}`)}</p>
+                        <p className="mt-1 text-xs font-medium text-brand-900">
+                          {t(`meal.${event.meal}`)}
+                        </p>
                       </li>
                     );
                   })}
@@ -209,29 +252,36 @@ export default async function SpotPage({
               <div>
                 <SpotMap spot={spot} label={t("spot.mapLabel", { name })} />
                 {spot.location_source === "town_centroid" && (
-                  <p className="mt-2 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                  <p className="mt-2 rounded-[12px] bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-900">
                     {t("spot.locationApproxNote")}
                   </p>
                 )}
               </div>
             )}
 
-            <div className="card p-4 text-sm">
+            <div className="card p-5 text-sm">
               {address && (
-                <div className="mb-3">
-                  <h2 className="text-xs font-bold uppercase tracking-wide text-stone-500">{t("spot.address")}</h2>
-                  <p className="mt-1 whitespace-pre-line text-stone-800">{address}</p>
+                <div className="mb-4">
+                  <h2 className="text-[10px] font-semibold uppercase tracking-[0.14em] text-mute">
+                    {t("spot.address")}
+                  </h2>
+                  <p className="mt-1.5 whitespace-pre-line leading-6 text-ink">{address}</p>
                 </div>
               )}
               {spot.phone && (
                 <div>
-                  <h2 className="text-xs font-bold uppercase tracking-wide text-stone-500">{t("spot.phone")}</h2>
-                  <a href={`tel:${spot.phone.replace(/[^\d+]/g, "")}`} className="mt-1 inline-flex min-h-11 items-center font-medium text-brand-800 underline">
+                  <h2 className="text-[10px] font-semibold uppercase tracking-[0.14em] text-mute">
+                    {t("spot.phone")}
+                  </h2>
+                  <a
+                    href={`tel:${spot.phone.replace(/[^\d+]/g, "")}`}
+                    className="mt-1 inline-flex min-h-11 items-center font-medium text-brand-800 link-underline"
+                  >
                     {spot.phone}
                   </a>
                 </div>
               )}
-              <p className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-900">
+              <p className="mt-4 rounded-[12px] bg-brand-50 px-4 py-3 text-xs leading-5 text-brand-900">
                 {t("spot.timingsNote")}
               </p>
             </div>

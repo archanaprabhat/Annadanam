@@ -5,7 +5,7 @@ import { getSupabaseEnv } from "@/lib/supabase/config";
 import { GoogleSignIn } from "@/components/google-sign-in";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
-import { BowlIcon } from "@/components/icons";
+import { LeafIcon } from "@/components/icons";
 
 function safeNext(value: string | string[] | undefined, locale: string): string {
   const candidate = Array.isArray(value) ? value[0] : value;
@@ -35,18 +35,24 @@ export default async function LoginPage({
   return (
     <>
       <SiteHeader />
-      <main className="container-page py-12">
-        <div className="card mx-auto max-w-md p-6">
-          <span className="grid h-12 w-12 place-items-center rounded-2xl bg-brand-700 text-white">
-            <BowlIcon className="h-7 w-7" />
-          </span>
-          <h1 className="mt-4 text-2xl font-bold">{t("title")}</h1>
-          <p className="mt-2 text-sm leading-6 text-stone-600">{t("body")}</p>
-          {query.error && (
-            <p className="mt-4 rounded-xl bg-red-50 px-3 py-2 text-xs text-red-800">{t("error")}</p>
-          )}
-          <div className="mt-5">
-            <GoogleSignIn next={next} configured={configured} />
+      <main className="bg-paper py-14 sm:py-20">
+        <div className="container-page">
+          <div className="card mx-auto max-w-md p-7 sm:p-8">
+            <span className="grid h-12 w-12 place-items-center rounded-full bg-brand-700 text-white">
+              <LeafIcon className="h-6 w-6" />
+            </span>
+            <h1 className="mt-5 font-display text-3xl font-semibold tracking-[-0.02em] text-ink">
+              {t("title")}
+            </h1>
+            <p className="mt-2 text-sm leading-6 text-mute">{t("body")}</p>
+            {query.error && (
+              <p className="mt-4 rounded-[12px] bg-red-50 px-4 py-3 text-xs text-red-800">
+                {t("error")}
+              </p>
+            )}
+            <div className="mt-6">
+              <GoogleSignIn next={next} configured={configured} />
+            </div>
           </div>
         </div>
       </main>

@@ -4,6 +4,7 @@
 
 :root {
   color-scheme: light;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html {
@@ -11,64 +12,89 @@ html {
 }
 
 body {
-  @apply bg-[#fffaf3] text-stone-900 antialiased;
+  @apply bg-paper font-sans text-ink antialiased;
+  font-size: 16px;
+  line-height: 1.55;
+  text-rendering: optimizeLegibility;
 }
 
 ::selection {
-  @apply bg-brand-200 text-brand-900;
+  @apply bg-brand-200 text-brand-950;
+}
+
+:focus-visible {
+  outline: 2px solid theme("colors.brand.700");
+  outline-offset: 3px;
 }
 
 @layer components {
   .container-page {
-    @apply mx-auto w-full max-w-5xl px-4 sm:px-6;
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .eyebrow {
+    @apply inline-flex items-center gap-2 font-mono text-[10.5px] font-medium uppercase tracking-[0.12em] text-brand-800;
+  }
+
+  .section-kicker {
+    @apply inline-flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1.5 font-mono text-[10.5px] font-medium uppercase tracking-[0.12em] text-brand-800;
   }
 
   .section-title {
-    @apply text-xl font-bold tracking-tight text-stone-900 sm:text-2xl;
+    @apply font-display font-normal leading-[1.05] tracking-[-0.028em] text-ink;
+    font-size: clamp(2.35rem, 5vw, 3.4rem);
   }
 
   .section-subtitle {
-    @apply mt-1 text-sm text-stone-600;
+    @apply mt-4 max-w-[46ch] text-[15.5px] leading-[1.8] text-mute;
   }
 
   .card {
-    @apply rounded-2xl border border-stone-200/80 bg-white shadow-sm;
+    @apply rounded-[14px] border border-line bg-white shadow-soft;
+  }
+
+  .card-muted {
+    @apply rounded-[14px] border border-brand-100 bg-brand-50/60;
   }
 
   .btn {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-[13.5px] font-medium transition-[transform,background-color,border-color,color,box-shadow] duration-200 ease-[var(--ease-out)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50;
   }
 
   .btn-primary {
-    @apply btn bg-brand-700 text-white hover:bg-brand-800 active:bg-brand-900 disabled:cursor-not-allowed disabled:bg-stone-400;
+    @apply btn bg-brand-800 text-white shadow-soft hover:bg-brand-900;
   }
 
   .btn-secondary {
-    @apply btn border border-stone-300 bg-white text-stone-800 hover:border-brand-300 hover:bg-brand-50;
+    @apply btn border border-line bg-white text-ink hover:border-brand-300 hover:bg-brand-50;
+  }
+
+  .btn-white {
+    @apply btn bg-white text-brand-900 shadow-soft hover:bg-brand-50;
   }
 
   .btn-ghost {
-    @apply btn text-stone-700 hover:bg-stone-100;
+    @apply btn text-mute hover:bg-brand-50 hover:text-ink;
   }
 
   .input {
-    @apply min-h-11 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200;
+    @apply min-h-11 w-full rounded-[10px] border border-line bg-white px-3.5 py-2 text-sm text-ink placeholder:text-mute transition-[border-color,box-shadow] duration-150 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-100;
   }
 
   .label {
-    @apply mb-1 block text-sm font-medium text-stone-800;
+    @apply mb-1.5 block text-sm font-medium text-ink;
   }
 
   .badge {
-    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold;
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10.5px] font-medium leading-none;
   }
 
   .chip {
-    @apply inline-flex min-h-11 items-center gap-2 rounded-full border px-3 text-sm font-medium transition;
+    @apply inline-flex min-h-11 items-center gap-2 rounded-full border px-3.5 text-[13px] font-medium transition-[background-color,border-color,color] duration-150;
   }
 
   .scroll-row {
-    @apply flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2;
+    @apply flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3;
     scrollbar-width: none;
   }
 
@@ -79,34 +105,70 @@ body {
   .prose-lite p {
     @apply mb-3 last:mb-0;
   }
+
+  .hairline {
+    @apply border-t border-line;
+  }
+
+  .link-underline {
+    @apply underline decoration-brand-300 decoration-1 underline-offset-4 transition-colors hover:decoration-brand-700;
+  }
+
+  .wordmark-mask {
+    -webkit-mask-image: linear-gradient(180deg, #000 50%, transparent);
+    mask-image: linear-gradient(180deg, #000 50%, transparent);
+  }
 }
 
+/* Leaflet map: same 14px radius as the cards, not a big pill. */
 .leaflet-container {
-  font-family: inherit;
-  border-radius: 1rem;
+  font-family: var(--font-inter), var(--font-noto-malayalam), sans-serif;
+  border-radius: 12px;
   z-index: 0;
+  background: #e8f3e9;
 }
 
 .leaflet-control-attribution {
   font-size: 10px;
+  background: rgb(255 255 255 / 0.85) !important;
+}
+
+.leaflet-bar a {
+  color: #1b4125;
 }
 
 .map-pin {
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   border-radius: 999px 999px 999px 4px;
   transform: rotate(-45deg);
-  background: #c2410c;
+  background: #1f4f2b;
   border: 2px solid white;
-  box-shadow: 0 2px 6px rgb(0 0 0 / 0.25);
+  box-shadow: 0 4px 10px rgb(12 36 20 / 0.28);
 }
 
 .map-pin > span {
   transform: rotate(45deg);
-  font-size: 13px;
+  display: grid;
+  place-items: center;
+  color: white;
   line-height: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lift {
+    transition:
+      transform 220ms var(--ease-out),
+      box-shadow 220ms var(--ease-out),
+      border-color 220ms var(--ease-out);
+  }
+
+  .lift:hover {
+    transform: translateY(-2px);
+    box-shadow: theme("boxShadow.lift");
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

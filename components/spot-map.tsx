@@ -5,7 +5,7 @@ import type { SpotCard } from "@/lib/types";
 
 const NearbyMap = dynamic(() => import("./nearby-map"), {
   ssr: false,
-  loading: () => <div className="h-[260px] rounded-2xl bg-stone-100" />,
+  loading: () => <div className="h-[260px] rounded-[12px] bg-brand-50" />,
 });
 
 export function SpotMap({ spot, label }: { spot: SpotCard; label: string }) {

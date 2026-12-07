@@ -1,35 +1,39 @@
 {
   "meta": {
-    "title": "Free Food Finder",
-    "description": "A community map of places in Kerala where anyone can get a free meal."
+    "title": "Annadanam — free food at Kerala temples",
+    "description": "Find temples in Kerala serving free annadanam today. A community-checked map for anyone who needs a meal."
   },
   "app": {
-    "name": "Free Food Finder",
-    "shortName": "Free Food",
-    "tagline": "Kerala"
+    "name": "Annadanam",
+    "shortName": "Annadanam",
+    "tagline": "Kerala temples"
   },
   "nav": {
     "home": "Home",
-    "add": "Add a place",
+    "add": "Add a temple",
     "admin": "Admin",
     "language": "Language",
     "switchToEnglish": "EN",
-    "switchToMalayalam": "ML",
+    "switchToMalayalam": "മലയാളം",
     "login": "Sign in",
     "logout": "Sign out"
   },
   "hero": {
-    "title": "Free food near you, for everyone.",
-    "subtitle": "A community map of free meals across Kerala. Every faith, every background, every visitor welcome.",
+    "title": "Where is annadanam today?",
+    "subtitle": "Free food served at temples across Kerala. Share your location or choose a district to see what is near you.",
     "find": "Find food near me",
     "locating": "Finding your location…",
-    "districtLabel": "Or choose a district",
+    "districtLabel": "Choose a district",
     "permissionDenied": "Location permission was denied. You can choose a district below.",
     "geoUnsupported": "Your browser cannot share location. Choose a district below.",
-    "geoError": "We could not get your location. Please try again or choose a district."
+    "geoError": "We could not get your location. Please try again or choose a district.",
+    "eyebrow": "Kerala · temple annadanam",
+    "badgeDistricts": "14 districts",
+    "badgeWelcome": "Temples only",
+    "mapLabel": "Map of temples serving annadanam"
   },
   "nearby": {
-    "title": "Nearby now",
+    "title": "Temples near you",
     "list": "List",
     "map": "Map",
     "filters": "Filters",
@@ -41,10 +45,10 @@
     "radius10": "10 km",
     "radius25": "25 km",
     "radius50": "50 km",
-    "emptyTitle": "No free food spots found nearby.",
+    "emptyTitle": "No temples serving food found nearby.",
     "emptyBody": "Try a larger radius, or choose another district.",
     "shareLocation": "Share your location to see distance and what is open now.",
-    "districtIntro": "Showing {district}. Share your location to sort by distance.",
+    "districtIntro": "Showing {district}. Share your location to see distances.",
     "resultsCount": "{count, plural, =0 {No places} one {# place} other {# places}}",
     "distance": "{distance} km",
     "distanceAfterLocation": "Share location for distance",
@@ -123,24 +127,36 @@
   "how": {
     "title": "How it works",
     "findTitle": "Find",
-    "findBody": "Share your location or pick a district to see free meals near you.",
+    "findBody": "Share your location or choose a district to see free food served at temples near you.",
     "goTitle": "Go",
     "goBody": "Tap Directions, check the timing, and go. Timings can change, so confirm locally.",
     "shareTitle": "Share",
-    "shareBody": "Know another place? Add it. Every place is checked before it is marked verified."
+    "shareBody": "Know a temple serving annadanam? Add it. Every temple is checked before it is marked verified.",
+    "kicker": "Three steps"
   },
   "contribute": {
-    "title": "Know a place?",
-    "body": "Every place is checked by a person before it is marked verified.",
-    "button": "Add a place"
+    "title": "Know a temple serving annadanam?",
+    "body": "Join the WhatsApp group and tell us. We will check it and add it to the map.",
+    "button": "Add a temple",
+    "kicker": "Community",
+    "whatsappCta": "Join the WhatsApp group",
+    "whatsappSoon": "Group link coming soon",
+    "whatsappNote": "Free to join. Only temple food updates."
   },
   "footer": {
     "aboutTitle": "About",
-    "aboutBody": "Free Food Finder is a crowdsourced map of places in Kerala where anyone can get a free meal. It is not a religious product. Every visitor is welcome.",
+    "aboutBody": "A community map of free annadanam served at Kerala temples. Every temple is checked before it is added, and every visitor is welcome.",
     "contactTitle": "Contact",
-    "contact": "hello@freefoodfinder.in",
+    "contact": "hello@annadanam.in",
     "timings": "Timings can change. Please confirm locally.",
-    "madeWith": "A community project for Kerala."
+    "madeWith": "A community project for Kerala temples.",
+    "status": "Kannur · community checked",
+    "browseTitle": "Browse",
+    "browseWeek": "This week",
+    "contributeTitle": "Contribute",
+    "joinWhatsapp": "Join the WhatsApp group",
+    "copyright": "© {year} {name}",
+    "note": "Community-run. Timings can change. Please confirm locally."
   },
   "spot": {
     "back": "Back to places",
@@ -262,9 +278,9 @@
     }
   },
   "submit": {
-    "title": "Add a place",
+    "title": "Add a temple",
     "editTitle": "Suggest a correction",
-    "intro": "Tell us about a place that serves free food. A person will check it before it appears publicly.",
+    "intro": "Tell us about a temple that serves free annadanam. A person will check it before it appears publicly.",
     "editIntro": "Send a correction for this place. A person will check it before anything changes.",
     "loginRequired": "Sign in with Google to add a place or suggest a correction.",
     "loginButton": "Sign in with Google",
@@ -365,7 +381,7 @@
   },
   "login": {
     "title": "Sign in",
-    "body": "Sign in with Google to add a place or suggest a correction. We only use it to stop spam and to contact you about your submission.",
+    "body": "Sign in with Google to add a temple or suggest a correction. We use it only to stop spam.",
     "google": "Continue with Google",
     "error": "Sign-in failed. Please try again.",
     "back": "Back to the map",
@@ -374,11 +390,11 @@
   "admin": {
     "title": "Admin",
     "navQueue": "Review queue",
-    "navSpots": "Places",
+    "navSpots": "Temples",
     "queueTitle": "Review queue",
     "queueIntro": "Pending submissions, oldest first.",
-    "spotsTitle": "Places",
-    "spotsIntro": "Search, edit, place pins and verify places.",
+    "spotsTitle": "Temples",
+    "spotsIntro": "Search, edit, place pins and verify temples.",
     "empty": "Nothing waiting for review.",
     "table": {
       "kind": "Kind",
@@ -392,7 +408,7 @@
       "location": "Pin"
     },
     "kind": {
-      "new_spot": "New place",
+      "new_spot": "New temple",
       "edit_spot": "Edit",
       "new_event": "New event"
     },
@@ -434,9 +450,9 @@
     "hide": "Hide",
     "unhide": "Unhide",
     "hidden": "Hidden",
-    "editTitle": "Edit place",
+    "editTitle": "Edit temple",
     "editIntro": "Changes here are made by an admin and are saved immediately.",
-    "fields": "Place details",
+    "fields": "Temple details",
     "rules": "Recurring timings",
     "events": "Events",
     "addRule": "Add timing",

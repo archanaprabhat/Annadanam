@@ -160,3 +160,47 @@ export function FilterIcon(props: IconProps) {
     </svg>
   );
 }
+
+export function LeafIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M20 4c-7 0-13 3-15.5 8.5C2.8 16.2 5.2 20 9.4 20c6.1 0 10.4-6.2 10.6-16Z" />
+      <path d="M4 21c2.5-6 6.5-9.5 12-12" />
+    </svg>
+  );
+}
+
+export function ArrowUpRightIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M7 17 17 7M8 7h9v9" />
+    </svg>
+  );
+}
+
+export function CalendarIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <rect x="3" y="5" width="18" height="16" rx="3" />
+      <path d="M8 3v4M16 3v4M3 11h18" />
+    </svg>
+  );
+}
+
+export function MailIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <rect x="3" y="5" width="18" height="14" rx="3" />
+      <path d="m4 7 8 6 8-6" />
+    </svg>
+  );
+}
+
+export function WhatsAppIcon(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.2-5.5A8.4 8.4 0 1 1 21 11.5Z" />
+      <path d="M8.6 9.2c.2.9.7 1.8 1.4 2.5.7.7 1.6 1.2 2.5 1.4.4.1.9 0 1.1-.4l.4-.6-1.6-.8-.5.5c-.5-.2-1-.5-1.4-.9-.4-.4-.7-.9-.9-1.4l.5-.5-.8-1.6-.6.4c-.4.3-.5.8-.1 1.4Z" />
+    </svg>
+  );
+}

@@ -5,7 +5,6 @@ import { useTranslations } from "next-intl";
 import type { AdminSpotDetail } from "@/lib/admin";
 import type { MealType } from "@/lib/supabase/database.types";
 import type { ScheduleRuleInput } from "@/lib/validation";
-import { SPOT_TYPES } from "@/lib/validation";
 import { DISTRICTS } from "@/lib/districts";
 import { cn } from "@/lib/utils";
 import {
@@ -70,7 +69,6 @@ export function AdminSpotEditor({ spot }: { spot: AdminSpotDetail }) {
   const mealT = useTranslations("meal");
   const [nameMl, setNameMl] = useState(spot.name_ml);
   const [nameEn, setNameEn] = useState(spot.name_en ?? "");
-  const [type, setType] = useState(spot.type);
   const [district, setDistrict] = useState(spot.district);
   const [town, setTown] = useState(spot.town ?? "");
   const [addressMl, setAddressMl] = useState(spot.address_ml ?? "");
@@ -115,7 +113,7 @@ export function AdminSpotEditor({ spot }: { spot: AdminSpotDetail }) {
         name_ml: nameMl,
         name_en: nameEn,
         name_en_is_auto: spot.name_en_is_auto,
-        type,
+        type: "temple" as const,
         district,
         town,
         address_ml: addressMl,
@@ -156,7 +154,7 @@ export function AdminSpotEditor({ spot }: { spot: AdminSpotDetail }) {
   return (
     <div className="space-y-4">
       <section className="card p-4">
-        <h2 className="text-lg font-bold">{t("fields")}</h2>
+        <h2 className="font-display text-lg font-semibold text-ink">{t("fields")}</h2>
         <div className="mt-3 grid gap-4 sm:grid-cols-2">
           <label className="block">
             <span className="label">{t("nameMl")}</span>
@@ -172,20 +170,6 @@ export function AdminSpotEditor({ spot }: { spot: AdminSpotDetail }) {
               {DISTRICTS.map((item) => (
                 <option key={item.slug} value={item.name}>
                   {item.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="block">
-            <span className="label">{t("typeLabel")}</span>
-            <select
-              value={type}
-              onChange={(e) => setType(e.target.value as typeof type)}
-              className="input"
-            >
-              {SPOT_TYPES.map((value) => (
-                <option key={value} value={value}>
-                  {value}
                 </option>
               ))}
             </select>
@@ -214,7 +198,7 @@ export function AdminSpotEditor({ spot }: { spot: AdminSpotDetail }) {
               type="checkbox"
               checked={isActive}
               onChange={(e) => setIsActive(e.target.checked)}
-              className="h-5 w-5 rounded border-stone-300"
+              className="h-5 w-5 rounded border-line"
             />
             {isActive ? t("visible") : t("hiddenLabel")}
           </label>
@@ -246,7 +230,7 @@ export function AdminSpotEditor({ spot }: { spot: AdminSpotDetail }) {
       </section>
 
       <section className="card p-4">
-        <h2 className="flex items-center gap-2 text-lg font-bold">
+        <h2 className="flex items-center gap-2 font-display text-lg font-semibold text-ink">
           <UtensilsIcon className="h-5 w-5 text-brand-700" />
           {t("rules")}
         </h2>
@@ -264,8 +248,8 @@ export function AdminSpotEditor({ spot }: { spot: AdminSpotDetail }) {
       <section className="card p-4">
         <div className="flex items-center justify-between gap-2">
           <div>
-            <h2 className="text-lg font-bold">{t("events")}</h2>
-            <p className="text-xs text-stone-500">{t("eventHelp")}</p>
+            <h2 className="font-display text-lg font-semibold text-ink">{t("events")}</h2>
+            <p className="text-xs text-mute">{t("eventHelp")}</p>
           </div>
           <button type="button" onClick={() => setEvents([...events, newEvent()])} className="btn-secondary text-xs">
             <PlusIcon className="h-4 w-4" />
@@ -273,13 +257,13 @@ export function AdminSpotEditor({ spot }: { spot: AdminSpotDetail }) {
           </button>
         </div>
         {events.length === 0 ? (
-          <p className="mt-3 rounded-xl bg-stone-50 px-3 py-2 text-sm text-stone-500">—</p>
+          <p className="mt-3 rounded-xl bg-paper px-3 py-2 text-sm text-mute">—</p>
         ) : (
           <div className="mt-3 space-y-3">
             {events.map((event, index) => (
-              <fieldset key={event.id ?? `new-${index}`} className="rounded-2xl border border-stone-200 p-3">
+              <fieldset key={event.id ?? `new-${index}`} className="rounded-[12px] border border-line p-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold uppercase tracking-wide text-stone-500">
+                  <span className="text-xs font-bold uppercase tracking-wide text-mute">
                     #{index + 1}
                   </span>
                   <button
@@ -364,7 +348,7 @@ export function AdminSpotEditor({ spot }: { spot: AdminSpotDetail }) {
                       type="checkbox"
                       checked={event.is_closure}
                       onChange={(e) => updateEvent(index, { is_closure: e.target.checked })}
-                      className="h-5 w-5 rounded border-stone-300"
+                      className="h-5 w-5 rounded border-line"
                     />
                     {t("eventFields.closure")}
                   </label>
@@ -384,8 +368,8 @@ export function AdminSpotEditor({ spot }: { spot: AdminSpotDetail }) {
       </section>
 
       <section className="card p-4">
-        <h2 className="text-lg font-bold">{t("placePin")}</h2>
-        <p className="text-xs text-stone-500">{t("pinHelp")}</p>
+        <h2 className="font-display text-lg font-semibold text-ink">{t("placePin")}</h2>
+        <p className="text-xs text-mute">{t("pinHelp")}</p>
         <div className="mt-3">
           <MapPicker value={pin} onChange={setPin} />
         </div>
@@ -399,18 +383,18 @@ export function AdminSpotEditor({ spot }: { spot: AdminSpotDetail }) {
         </button>
       </section>
 
-      <div className="sticky bottom-0 flex flex-wrap items-center gap-2 border-t border-stone-200 bg-stone-50/95 py-3 backdrop-blur">
+      <div className="sticky bottom-0 flex flex-wrap items-center gap-2 border-t border-line bg-paper/95 py-3 backdrop-blur">
         <button type="button" onClick={save} disabled={pending} className="btn-primary">
           {pending ? t("working") : t("save")}
         </button>
         {message === "saved" && (
-          <span className="inline-flex items-center gap-1 text-sm font-medium text-emerald-700">
+          <span className="inline-flex items-center gap-1 text-sm font-medium text-brand-700">
             <CheckIcon className="h-4 w-4" />
             {t("saved")}
           </span>
         )}
         {message === "pin-saved" && (
-          <span className="inline-flex items-center gap-1 text-sm font-medium text-emerald-700">
+          <span className="inline-flex items-center gap-1 text-sm font-medium text-brand-700">
             <CheckIcon className="h-4 w-4" />
             {t("pinSaved")}
           </span>

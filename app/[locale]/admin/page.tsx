@@ -18,11 +18,11 @@ export default async function AdminQueuePage({
 
   return (
     <div>
-      <h1 className="text-2xl font-extrabold tracking-tight">{t("queueTitle")}</h1>
-      <p className="mt-1 text-sm text-stone-600">{t("queueIntro")}</p>
+      <h1 className="font-display text-2xl font-semibold tracking-[-0.02em] text-ink">{t("queueTitle")}</h1>
+      <p className="mt-1 text-sm text-mute">{t("queueIntro")}</p>
 
       {submissions.length === 0 ? (
-        <div className="card mt-6 p-6 text-center text-sm text-stone-600">{t("empty")}</div>
+        <div className="card mt-6 p-6 text-center text-sm text-mute">{t("empty")}</div>
       ) : (
         <ul className="mt-6 space-y-2">
           {submissions.map((submission) => {
@@ -36,22 +36,22 @@ export default async function AdminQueuePage({
                 >
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="badge bg-stone-100 text-stone-700">
+                      <span className="badge bg-brand-50 text-mute">
                         {t(`kind.${submission.kind}`)}
                       </span>
                       {submission.target_name && submission.kind !== "new_spot" && (
-                        <span className="badge bg-amber-50 text-amber-900">
+                        <span className="badge bg-brand-50 text-brand-900">
                           {submission.target_name}
                         </span>
                       )}
                     </div>
-                    <p className="mt-1 truncate text-base font-bold">{name}</p>
-                    <p className="text-xs text-stone-500">
+                    <p className="mt-1 truncate font-semibold text-ink">{name}</p>
+                    <p className="text-xs text-mute">
                       {[district, submission.submitted_by.slice(0, 8)].filter(Boolean).join(" · ")}
                     </p>
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
-                    <span className="inline-flex items-center gap-1 text-xs text-stone-500">
+                    <span className="inline-flex items-center gap-1 text-xs text-mute">
                       <ClockIcon className="h-4 w-4" />
                       {formatDateTime(submission.created_at, locale as "ml" | "en")}
                     </span>

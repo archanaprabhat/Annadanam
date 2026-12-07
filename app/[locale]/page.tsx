@@ -23,10 +23,10 @@ export default async function HomePage({
       <SiteHeader />
       <main>
         <HomeNearby cards={cards} />
+        <ContributeCallout />
         <SpecialThisWeek events={specialEvents} />
         <DistrictGrid counts={districtCounts} />
         <HowItWorks />
-        <ContributeCallout />
       </main>
       <SiteFooter />
     </>

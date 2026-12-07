@@ -1,38 +1,37 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { LanguageToggle } from "./language-toggle";
-import { BowlIcon, PlusIcon } from "./icons";
+import { LeafIcon, PlusIcon } from "./icons";
 
 export async function SiteHeader() {
   const t = await getTranslations("app");
   const nav = await getTranslations("nav");
 
   return (
-    <header className="sticky top-0 z-30 border-b border-stone-200/80 bg-[#fffaf3]/95 backdrop-blur">
-      <div className="container-page flex min-h-16 items-center gap-2">
-        <Link href="/" className="flex min-w-0 items-center gap-2">
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-brand-700 text-white shadow-sm">
-            <BowlIcon className="h-6 w-6" />
+    <header className="sticky top-0 z-40 border-b border-line/80 bg-paper/85 backdrop-blur-md">
+      <div className="container-page flex h-16 items-center justify-between gap-3">
+        <Link
+          href="/"
+          className="group inline-flex min-w-0 items-center gap-2.5"
+          aria-label={`${t("name")}, ${nav("home")}`}
+        >
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand-800 text-white transition-colors duration-200 group-hover:bg-brand-900">
+            <LeafIcon className="h-4 w-4" />
           </span>
-          <span className="min-w-0 leading-tight">
-            <span className="block truncate text-sm font-bold tracking-tight text-stone-900 sm:text-base">
-              {t("name")}
-            </span>
-            <span className="block text-[11px] font-medium uppercase tracking-widest text-brand-700">
-              {t("tagline")}
-            </span>
+          <span className="truncate font-sans text-[19px] font-semibold tracking-[-0.03em] text-ink">
+            {t("name")}
           </span>
         </Link>
 
-        <div className="ml-auto flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-4">
           <LanguageToggle />
           <Link
             href="/submit"
             aria-label={nav("add")}
-            className="btn-primary min-w-11 px-3 sm:px-4"
+            className="btn-primary min-h-11 px-3 sm:px-4"
           >
-            <PlusIcon className="h-5 w-5" />
-            <span className="hidden sm:inline">{nav("add")}</span>
+            <PlusIcon className="h-4 w-4" />
+            <span className="hidden text-[12.5px] sm:inline">{nav("add")}</span>
           </Link>
         </div>
       </div>

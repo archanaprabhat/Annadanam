@@ -32,7 +32,7 @@ export function GoogleSignIn({ next, configured }: { next: string; configured: b
   return (
     <div>
       <button type="button" onClick={signIn} disabled={loading} className="btn-primary w-full">
-        <span className="grid h-5 w-5 place-items-center rounded-full bg-white text-xs font-bold text-stone-900">
+        <span className="grid h-5 w-5 place-items-center rounded-full bg-white text-xs font-bold text-ink">
           G
         </span>
         {t("google")}

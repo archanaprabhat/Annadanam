@@ -16,7 +16,7 @@ import { CheckIcon } from "./icons";
 
 const NearbyMap = dynamic(() => import("./nearby-map"), {
   ssr: false,
-  loading: () => <div className="mt-2 h-48 rounded-xl bg-stone-100" />,
+  loading: () => <div className="mt-2 h-48 rounded-xl bg-brand-50" />,
 });
 
 export function AdminReview({ submission }: { submission: AdminSubmission }) {
@@ -122,8 +122,8 @@ export function AdminReview({ submission }: { submission: AdminSubmission }) {
   return (
     <div className="grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
       <section className="card p-4">
-        <h2 className="text-lg font-bold">{t("submittedData")}</h2>
-        <p className="mt-1 text-xs leading-5 text-stone-500">{t("payloadHelp")}</p>
+        <h2 className="font-display text-lg font-semibold text-ink">{t("submittedData")}</h2>
+        <p className="mt-1 text-xs leading-5 text-mute">{t("payloadHelp")}</p>
         <label className="mt-3 block">
           <span className="sr-only">{t("submittedData")}</span>
           <textarea
@@ -138,7 +138,7 @@ export function AdminReview({ submission }: { submission: AdminSubmission }) {
         </label>
         {pinSpot && (
           <div className="mt-3">
-            <h3 className="text-xs font-bold uppercase tracking-wide text-stone-500">
+            <h3 className="text-xs font-bold uppercase tracking-wide text-mute">
               {t("pin")}
             </h3>
             <div className="mt-1">
@@ -148,7 +148,7 @@ export function AdminReview({ submission }: { submission: AdminSubmission }) {
         )}
         {photo && (
           <div className="mt-3">
-            <h3 className="text-xs font-bold uppercase tracking-wide text-stone-500">
+            <h3 className="text-xs font-bold uppercase tracking-wide text-mute">
               {t("photo")}
             </h3>
             <Image
@@ -175,7 +175,7 @@ export function AdminReview({ submission }: { submission: AdminSubmission }) {
             {t("savePayload")}
           </button>
           {saved && (
-            <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700">
+            <span className="inline-flex items-center gap-1 text-xs font-medium text-brand-700">
               <CheckIcon className="h-4 w-4" />
               {t("payloadSaved")}
             </span>
@@ -185,8 +185,8 @@ export function AdminReview({ submission }: { submission: AdminSubmission }) {
 
       <aside className="space-y-4">
         <section className="card p-4">
-          <h2 className="text-lg font-bold">{t("approve")}</h2>
-          <p className="mt-1 text-sm leading-6 text-stone-600">{t("approveConfirm")}</p>
+          <h2 className="font-display text-lg font-semibold text-ink">{t("approve")}</h2>
+          <p className="mt-1 text-sm leading-6 text-mute">{t("approveConfirm")}</p>
           <button
             type="button"
             onClick={approve}
@@ -199,7 +199,7 @@ export function AdminReview({ submission }: { submission: AdminSubmission }) {
         </section>
 
         <section className="card p-4">
-          <h2 className="text-lg font-bold">{t("rejectTitle")}</h2>
+          <h2 className="font-display text-lg font-semibold text-ink">{t("rejectTitle")}</h2>
           <label className="mt-2 block">
             <span className="label">{t("rejectNote")}</span>
             <textarea
@@ -208,7 +208,7 @@ export function AdminReview({ submission }: { submission: AdminSubmission }) {
               className="input min-h-24 py-2"
               maxLength={1000}
             />
-            <span className="mt-1 block text-xs text-stone-500">{t("rejectNoteHint")}</span>
+            <span className="mt-1 block text-xs text-mute">{t("rejectNoteHint")}</span>
           </label>
           <button
             type="button"

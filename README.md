@@ -1,8 +1,9 @@
-# Kerala Free Food Finder
+# Annadanam
 
-A community map of places in Kerala where anyone can get a free meal. It is not
-a religious product: temples, churches, mosques, gurudwaras, ashrams, NGOs and
-community kitchens sit side by side, and every visitor is welcome.
+A community map of **temples in Kerala serving free annadanam**. It is built for
+ordinary visitors — older people, students, anyone who needs a meal — so the
+interface is deliberately plain, Malayalam-first and list-first, with a real map
+and one clear action: directions.
 
 The app runs in Malayalam by default with a one-tap English toggle. It shows
 nearby free-food spots sorted by distance and status, a map, special meals this
@@ -14,6 +15,7 @@ login and photo storage on Supabase.
 - **Data:** Supabase (Postgres 15 + PostGIS), row level security
 - **Map:** Leaflet + OpenStreetMap
 - **Languages:** `ml` (default) and `en` via next-intl
+- **Look:** white and leaf green; Instrument Serif + Inter, with Noto Serif/Sans Malayalam
 - **PWA:** Serwist
 - **Tests:** Vitest, Playwright, and a Docker Postgres test runner
 
@@ -89,7 +91,7 @@ Stop the server with `Ctrl+C`.
 ## 4. Turn on Google login
 
 1. Go to <https://console.cloud.google.com> → create a project (for example
-   `free-food-finder`).
+   `annadanam`).
 2. **APIs & Services → OAuth consent screen**: choose **External**, fill the app
    name and your email, and add yourself as a test user while the app is in
    testing mode.
@@ -118,6 +120,8 @@ NEXT_PUBLIC_SUPABASE_URL=https://YOUR-PROJECT-REF.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJ...          # Supabase → Project Settings → API → anon public
 SUPABASE_SERVICE_ROLE_KEY=eyJ...              # Project Settings → API → service_role (SECRET)
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
+# Optional, until the group exists:
+NEXT_PUBLIC_WHATSAPP_GROUP_URL=
 ```
 
 - The `anon` key is public and safe in the browser.
@@ -179,7 +183,7 @@ DATABASE_URL="postgresql://postgres.YOUR-REF:PASSWORD@aws-0-REGION.pooler.supaba
 The script waits 1.1 seconds between Nominatim requests, accepts results only
 inside Kerala, and falls back to the town centre with
 `location_source = 'town_centroid'` when the temple itself is not found. Fix any
-wrong pins later in **Admin → Places → Place pin**.
+wrong pins later in **Admin → Temples → Place pin**.
 
 ## 8. Make yourself the admin
 
@@ -200,13 +204,28 @@ on conflict do nothing;
 
 To remove admin access later: `delete from admins where user_id = '...';`.
 
-## 9. Using the admin dashboard
+## 9. Set the WhatsApp group link (optional)
+
+The community band says "Group link coming soon" until you create the group.
+
+1. Create the group in WhatsApp.
+2. Copy the invite link (it starts with `https://chat.whatsapp.com/`).
+3. Add it to `.env.local` and Vercel:
+
+```dotenv
+NEXT_PUBLIC_WHATSAPP_GROUP_URL=https://chat.whatsapp.com/...
+```
+
+4. Restart the dev server. The band and footer now show a working **Join the
+   WhatsApp group** button.
+
+## 10. Using the admin dashboard
 
 - **Review queue (`/admin`)** — pending submissions, oldest first. Click one.
 - **Review page** — shows the submitted data as JSON, the current spot (for
   edits) and the uploaded photo. You can fix the JSON, then **Save changes**;
   **Approve and close** saves and approves. **Reject** requires a reason.
-- **Places (`/admin/spots`)** — search by name, filter by district, verification
+- **Temples (`/admin/spots`)** — search by name, filter by district, verification
   and whether a pin exists. Click a place to edit it.
 - **Edit place (`/admin/spots/[id]`)** — all text fields, verification
   ("Community list" / "Verified"), visibility, recurring rules, events, and the
@@ -219,7 +238,7 @@ To remove admin access later: `delete from admins where user_id = '...';`.
 The database re-checks `is_admin()` inside `approve_submission`,
 `reject_submission` and the location writer, so a forged request still fails.
 
-## 10. Run the checks
+## 11. Run the checks
 
 ```bash
 pnpm typecheck     # TypeScript strict
@@ -239,14 +258,14 @@ list is empty, so the smoke test falls back to the Kannur district page and
 records an annotation. Run it against a seeded deployment (or with your
 `.env.local` filled) to exercise a real spot page.
 
-## 11. Deploy to Vercel
+## 12. Deploy to Vercel
 
 1. Put the project in a GitHub repository. Do **not** commit `.env.local`.
 2. In Vercel: **Add New → Project**, import the repository. The default build
    command (`pnpm build`) and output are correct.
-3. Add the four environment variables from step 5. Set
+3. Add the environment variables from step 5 (and the optional WhatsApp link). Set
    `NEXT_PUBLIC_SITE_URL` to your Vercel URL (for example
-   `https://free-food-finder.vercel.app`).
+   `https://annadanam.vercel.app`).
 4. Deploy.
 5. Update the URL lists:
    - Supabase **Authentication → URL Configuration**: add the Vercel URL and
@@ -260,7 +279,7 @@ records an annotation. Run it against a seeded deployment (or with your
 The service worker is disabled in `pnpm dev`; test installability and offline
 behaviour on a production build (`pnpm build && pnpm start`) or on Vercel.
 
-## 12. Troubleshooting
+## 13. Troubleshooting
 
 | Symptom | Fix |
 | --- | --- |
@@ -269,13 +288,13 @@ behaviour on a production build (`pnpm build && pnpm start`) or on Vercel.
 | `/ml/admin` is a 404 | Your user id is not in `admins`. Run the insert from step 8, then reload. |
 | Google login returns to the login page with an error | The Supabase callback URL, Supabase redirect allow-list, and Google redirect URI must match exactly. `http://localhost:3000/auth/callback` is the app callback; Supabase's own callback is `https://PROJECT.supabase.co/auth/v1/callback`. |
 | Photo upload fails | The file must be JPEG/PNG/WebP and under 5 MB. Check Storage → `spot-photos` and that you are signed in. |
-| A place has no map pin | Either geocode it (`pnpm geocode`) or use **Admin → Places → Place pin**. District pages show it either way. |
+| A place has no map pin | Either geocode it (`pnpm geocode`) or use **Admin → Temples → Place pin**. District pages show it either way. |
 | Map is blank or grey | OpenStreetMap tiles may be blocked by the network. The list still works; try another network. |
 | Nearby results are empty | The spot needs a pin and a matching schedule within 7 days. Check the rules and the `calendar_days` table. |
 | Calendar rows look wrong | Correct them in Supabase **Table Editor → calendar_days**. The generated values are approximate; see `DECISIONS.md`. |
 | Type errors in `supabase/seed/seed.ts` after schema changes | Update `lib/supabase/database.types.ts` too; it is hand-written. |
 
-## 13. Where things live
+## 14. Where things live
 
 ```
 app/[locale]/                 pages: home, spot, district, submit, login, admin, offline
@@ -291,9 +310,10 @@ data/seed/kannur-events.csv   festival/special-meal events
 scripts/test-db.ts            disposable PostGIS tests + security checks
 tests/unit, tests/e2e         Vitest and Playwright
 DECISIONS.md                  choices, gaps, launch checklist
+references/                   supplied design reference (not served)
 ```
 
-## 14. Before launch
+## 15. Before launch
 
 - Replace the placeholder contact email (`footer.contact` in both message
   files).

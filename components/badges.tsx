@@ -11,15 +11,19 @@ export function StatusBadge({ status }: { status: "open_now" | "later_today" | "
     <span
       className={cn(
         "badge",
-        status === "open_now" && "bg-emerald-100 text-emerald-800",
-        status === "later_today" && "bg-amber-100 text-amber-900",
-        status === "upcoming" && "bg-stone-100 text-stone-700",
+        status === "open_now" && "bg-brand-700 text-white",
+        status === "later_today" && "bg-amber-100 text-amber-950",
+        status === "upcoming" && "bg-white text-mute ring-1 ring-line",
       )}
     >
       <span
         className={cn(
-          "h-2 w-2 rounded-full",
-          status === "open_now" ? "bg-emerald-600" : status === "later_today" ? "bg-amber-600" : "bg-stone-500",
+          "h-1.5 w-1.5 rounded-full",
+          status === "open_now"
+            ? "bg-white"
+            : status === "later_today"
+              ? "bg-amber-600"
+              : "bg-mute",
         )}
       />
       {t(status)}
@@ -33,10 +37,12 @@ export function VerificationBadge({ verification }: { verification: Verification
     <span
       className={cn(
         "badge",
-        verification === "verified" ? "bg-brand-100 text-brand-900" : "bg-stone-100 text-stone-700",
+        verification === "verified"
+          ? "bg-brand-100 text-brand-900"
+          : "bg-white text-mute ring-1 ring-line",
       )}
     >
-      {verification === "verified" && <CheckIcon className="h-3.5 w-3.5" />}
+      {verification === "verified" && <CheckIcon className="h-3 w-3" />}
       {t(verification)}
     </span>
   );

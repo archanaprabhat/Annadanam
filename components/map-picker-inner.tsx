@@ -6,11 +6,14 @@ import L from "leaflet";
 
 export type LatLng = { lat: number; lng: number };
 
+const leafSvg =
+  '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4c-7 0-13 3-15.5 8.5C2.8 16.2 5.2 20 9.4 20c6.1 0 10.4-6.2 10.6-16Z"/><path d="M4 21c2.5-6 6.5-9.5 12-12"/></svg>';
+
 const pinIcon = L.divIcon({
   className: "",
-  html: '<div class="map-pin"><span>🍛</span></div>',
-  iconSize: [28, 28],
-  iconAnchor: [14, 28],
+  html: `<div class="map-pin"><span>${leafSvg}</span></div>`,
+  iconSize: [30, 30],
+  iconAnchor: [15, 30],
 });
 
 function ClickHandler({ onChange }: { onChange: (value: LatLng) => void }) {
@@ -40,7 +43,7 @@ export default function MapPickerInner({
   const center = value ?? { lat: 11.8745, lng: 75.3704 };
 
   return (
-    <div className="h-[260px] overflow-hidden rounded-2xl border border-stone-300">
+    <div className="h-[260px] overflow-hidden rounded-[14px] border border-line">
       <MapContainer
         center={[center.lat, center.lng]}
         zoom={value ? 13 : 8}

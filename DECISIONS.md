@@ -1,3 +1,50 @@
+
+## Temple-only product pivot (2026-12-07)
+
+The owner narrowed V0 from "all faiths" to **temples only**. The store still has
+the old `spot_type` enum values so existing rows are not destroyed, but the
+public UI, submission form and admin editor now create temples only. The copy,
+brand (`Annadanam`), meta description and PWA manifest were rewritten around
+temple annadanam. The original multi-faith "every faith welcome" lines no longer
+apply.
+
+### What this removed
+
+- Spot-type and meal-type filters from the public results. Temple-only makes the
+  type filter redundant, and the meal filter added cognitive load for the
+  intended older/student audience. One "Open now" switch remains.
+- The decorative hero map illustration. The hero now contains a real Leaflet
+  map centred on the chosen district (Kannur by default), with real pins once
+  data exists. Location results refit the map.
+- The "How it works" contribution callout was replaced by a WhatsApp community
+  band directly after the results list.
+- The header's district link and larger navigation. The header now has the
+  brand, the language text switch and one "Add a temple" pill, matching the
+  supplied reference.
+
+## Design reference and system
+
+The owner supplied `references/ai-voice-agent-landing-page-v1.zip` (Cairn
+Agents, MIT). The UI borrows its structure, not its code or copy:
+
+- Instrument Serif for Latin display type; Noto Serif Malayalam for Malayalam
+  display type; Inter + Noto Sans Malayalam for UI text.
+- Off-white `#f7faf7` page, white surfaces, ink `#111512`, leaf green `brand-800`
+  actions.
+- 14 px cards, 10 px inputs, pill buttons, hairline borders, centred hero copy
+  and a framed map window.
+- Footer with four columns and a huge masked wordmark.
+- Motion is limited to a single hero entrance, 2 px card lift on hover, and
+  press scale; reduced-motion is respected.
+
+## WhatsApp group
+
+`NEXT_PUBLIC_WHATSAPP_GROUP_URL` is optional. When set to an `https://` invite,
+the community band after the results and the footer link become a working
+"WhatsApp group" button. Until then both show "Group link coming soon" rather
+than pointing at a dead URL. The repository does not contain a group link.
+
+
 # Decisions
 
 This file records every choice that the build spec did not settle, plus the
@@ -162,5 +209,3 @@ known gaps. It is meant to be read alongside `README.md`.
   the CSV version back.
 - Decide whether imported spots stay "Community list" or are marked verified
   from day one. The importer uses "Community list".
-- The app name is still the placeholder "Free Food Finder" / "Kerala Free Food
-  Finder".

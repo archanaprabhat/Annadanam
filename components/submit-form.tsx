@@ -5,11 +5,7 @@ import { useRef, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { DISTRICTS } from "@/lib/districts";
-import {
-  SPOT_TYPES,
-  submissionSchema,
-  type ScheduleRuleInput,
-} from "@/lib/validation";
+import { submissionSchema, type ScheduleRuleInput } from "@/lib/validation";
 import { compressPhoto, type CompressedPhoto } from "@/lib/image";
 import { scheduleRowToRule } from "@/lib/schedule";
 import { cn, spotName } from "@/lib/utils";
@@ -34,7 +30,6 @@ export function SubmitForm({
 
   const [nameMl, setNameMl] = useState(spot?.name_ml ?? "");
   const [nameEn, setNameEn] = useState(spot?.name_en ?? "");
-  const [type, setType] = useState(spot?.type ?? "temple");
   const [district, setDistrict] = useState(spot?.district ?? "Kannur");
   const [town, setTown] = useState(spot?.town ?? "");
   const [addressMl, setAddressMl] = useState(spot?.address_ml ?? "");
@@ -87,7 +82,7 @@ export function SubmitForm({
     const base = {
       name_ml: nameMl,
       name_en: nameEn || undefined,
-      type,
+      type: "temple" as const,
       district,
       town: town || undefined,
       location,
@@ -152,11 +147,11 @@ export function SubmitForm({
   if (state.status === "success") {
     return (
       <div className="card mx-auto max-w-lg p-6 text-center">
-        <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-emerald-100 text-emerald-800">
+        <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-brand-100 text-brand-800">
           <CheckIcon className="h-7 w-7" />
         </span>
-        <h1 className="mt-4 text-2xl font-bold">{t("submit.successTitle")}</h1>
-        <p className="mt-2 text-sm leading-6 text-stone-600">{t("submit.success")}</p>
+        <h1 className="mt-4 font-display text-2xl font-semibold text-ink">{t("submit.successTitle")}</h1>
+        <p className="mt-2 text-sm leading-6 text-mute">{t("submit.success")}</p>
         <a href={`/${locale}`} className="btn-primary mt-5">
           {t("nav.home")}
         </a>
@@ -170,20 +165,20 @@ export function SubmitForm({
   return (
     <form onSubmit={onSubmit} className="mx-auto max-w-2xl space-y-6" noValidate>
       <div>
-        <h1 className="text-3xl font-extrabold tracking-tight">{title}</h1>
-        <p className="mt-2 text-sm leading-6 text-stone-600">{intro}</p>
+        <h1 className="font-display text-3xl font-semibold tracking-[-0.02em] text-ink">{title}</h1>
+        <p className="mt-2 text-sm leading-6 text-mute">{intro}</p>
         {spot && (
           <>
-            <p className="mt-2 rounded-xl bg-amber-50 px-3 py-2 text-sm font-medium text-amber-900">
+            <p className="mt-2 rounded-xl bg-brand-50 px-4 py-3 text-sm font-medium text-brand-900">
               {t("submit.editFor", { name: spotName(locale, spot) })}
             </p>
-            <p className="mt-1 text-xs text-stone-500">{t("submit.changeHint")}</p>
+            <p className="mt-1 text-xs text-mute">{t("submit.changeHint")}</p>
           </>
         )}
       </div>
 
       <section className="card p-4">
-        <h2 className="text-lg font-bold">{t("submit.sections.place")}</h2>
+        <h2 className="font-display text-lg font-semibold text-ink">{t("submit.sections.place")}</h2>
         <div className="mt-3 grid gap-4 sm:grid-cols-2">
           <label className="block">
             <span className="label">{t("submit.fields.nameMl")}</span>
@@ -203,23 +198,9 @@ export function SubmitForm({
               className="input"
               maxLength={200}
             />
-            <span className="mt-1 block text-xs text-stone-500">
+            <span className="mt-1 block text-xs text-mute">
               {t("submit.fields.nameEnHint")}
             </span>
-          </label>
-          <label className="block">
-            <span className="label">{t("submit.fields.type")}</span>
-            <select
-              value={type}
-              onChange={(event) => setType(event.target.value as typeof type)}
-              className="input"
-            >
-              {SPOT_TYPES.map((value) => (
-                <option key={value} value={value}>
-                  {t(`spotType.${value}`)}
-                </option>
-              ))}
-            </select>
           </label>
           <label className="block">
             <span className="label">{t("submit.fields.district")}</span>
@@ -248,7 +229,7 @@ export function SubmitForm({
       </section>
 
       <section className="card p-4">
-        <h2 className="text-lg font-bold">{t("submit.sections.location")}</h2>
+        <h2 className="font-display text-lg font-semibold text-ink">{t("submit.sections.location")}</h2>
         <div className="mt-3">
           <MapPicker value={location} onChange={setLocation} />
           <label className="mt-3 block">
@@ -273,7 +254,7 @@ export function SubmitForm({
       </section>
 
       <section className="card p-4">
-        <h2 className="text-lg font-bold">{t("submit.sections.contact")}</h2>
+        <h2 className="font-display text-lg font-semibold text-ink">{t("submit.sections.contact")}</h2>
         <div className="mt-3 grid gap-4">
           <label className="block">
             <span className="label">{t("submit.fields.phone")}</span>
@@ -284,7 +265,7 @@ export function SubmitForm({
               inputMode="tel"
               maxLength={30}
             />
-            <span className="mt-1 block text-xs text-stone-500">
+            <span className="mt-1 block text-xs text-mute">
               {t("submit.fields.phoneHint")}
             </span>
           </label>
@@ -324,8 +305,8 @@ export function SubmitForm({
       </section>
 
       <section className="card p-4">
-        <h2 className="text-lg font-bold">{t("submit.sections.photo")}</h2>
-        <p className="mt-1 text-sm text-stone-600">{t("submit.photo.help")}</p>
+        <h2 className="font-display text-lg font-semibold text-ink">{t("submit.sections.photo")}</h2>
+        <p className="mt-1 text-sm text-mute">{t("submit.photo.help")}</p>
         <input
           ref={fileInput}
           type="file"
@@ -371,7 +352,7 @@ export function SubmitForm({
       </section>
 
       <section className="card p-4">
-        <h2 className="text-lg font-bold">{t("submit.sections.review")}</h2>
+        <h2 className="font-display text-lg font-semibold text-ink">{t("submit.sections.review")}</h2>
         <label className="mt-2 block">
           <span className="label">{t("submit.fields.reviewNote")}</span>
           <textarea
@@ -380,7 +361,7 @@ export function SubmitForm({
             className="input min-h-20 py-2"
             maxLength={1000}
           />
-          <span className="mt-1 block text-xs text-stone-500">
+          <span className="mt-1 block text-xs text-mute">
             {t("submit.fields.reviewNoteHint")}
           </span>
         </label>
