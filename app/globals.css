@@ -5,6 +5,12 @@
 :root {
   color-scheme: light;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  /* English type. Optima is the owner's choice; it is a paid Linotype font,
+     so we request it first and fall back to the open Belleza face. */
+  --font-en-display: Optima, "Optima LT Std", "URW Classico", var(--font-belleza),
+    var(--font-instrument-serif), Georgia, serif;
+  --font-en-sans: Optima, "Optima LT Std", "URW Classico", Candara, var(--font-inter),
+    var(--font-noto-malayalam), sans-serif;
 }
 
 html {
@@ -16,6 +22,18 @@ body {
   font-size: 16px;
   line-height: 1.55;
   text-rendering: optimizeLegibility;
+}
+
+/* The English interface uses Optima where it exists, and Belleza elsewhere. */
+html[lang="en"] body,
+html[lang="en"] .font-sans {
+  font-family: var(--font-en-sans);
+}
+
+html[lang="en"] .font-display,
+html[lang="en"] .section-title {
+  font-family: var(--font-en-display);
+  font-weight: 400;
 }
 
 ::selection {

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import {
+  Belleza,
   Inter,
   Instrument_Serif,
   Noto_Sans_Malayalam,
@@ -37,6 +38,18 @@ const instrument = Instrument_Serif({
   subsets: ["latin"],
   weight: "400",
   variable: "--font-instrument-serif",
+  display: "swap",
+});
+
+/**
+ * Optima is the font the owner chose for English. It is a paid Linotype face,
+ * so it cannot be bundled. We ask for it first (macOS/iOS have it) and fall
+ * back to Belleza, an open font with the same flared, humanist feel.
+ */
+const belleza = Belleza({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-belleza",
   display: "swap",
 });
 
@@ -95,7 +108,7 @@ export default async function LocaleLayout({
   return (
     <html
       lang={locale}
-      className={`${notoSans.variable} ${notoSerif.variable} ${inter.variable} ${instrument.variable}`}
+      className={`${notoSans.variable} ${notoSerif.variable} ${inter.variable} ${instrument.variable} ${belleza.variable}`}
     >
       <body className="min-h-dvh bg-paper font-sans text-ink">
         <NextIntlClientProvider messages={messages} timeZone="Asia/Kolkata">

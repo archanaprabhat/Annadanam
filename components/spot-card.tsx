@@ -27,7 +27,7 @@ export function SpotCard({ spot }: { spot: SpotCardType }) {
   return (
     <Link
       href={`/spot/${spot.slug}`}
-      className="group flex w-full min-w-0 items-center gap-4 overflow-hidden rounded-[14px] border border-line bg-surface px-4 py-4 transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-soft"
+      className="group flex w-full min-w-0 items-center overflow-hidden rounded-[14px] border border-line bg-surface px-4 py-4 transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-soft"
     >
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
@@ -42,9 +42,12 @@ export function SpotCard({ spot }: { spot: SpotCardType }) {
           </span>
         </div>
 
-        <h3 className="mt-1.5 truncate font-display text-[19px] leading-snug text-ink">
-          {name}
-        </h3>
+        <div className="mt-1.5 flex min-w-0 items-center gap-1">
+          <h3 className="min-w-0 truncate font-display text-[19px] leading-snug text-ink transition-colors duration-200 group-hover:text-brand-700">
+            {name}
+          </h3>
+          <ArrowRightIcon className="h-3.5 w-3.5 shrink-0 -translate-x-1 text-brand-700 opacity-0 transition-[opacity,transform] duration-200 group-hover:translate-x-0 group-hover:opacity-100" />
+        </div>
 
         <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-mute">
           <span className="min-w-0 flex-1 truncate">
@@ -60,8 +63,7 @@ export function SpotCard({ spot }: { spot: SpotCardType }) {
           )}
         </p>
       </div>
-
-      <ArrowRightIcon className="h-4 w-4 shrink-0 text-mute transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-brand-700" />
+      <span className="sr-only">{t("spot.details")}</span>
     </Link>
   );
 }

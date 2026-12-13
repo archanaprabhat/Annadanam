@@ -45,6 +45,7 @@ export function HomeNearby({ cards }: { cards: SpotCard[] }) {
   const [error, setError] = useState(false);
   const [offline, setOffline] = useState(false);
   const [openNow, setOpenNow] = useState(false);
+  const [query, setQuery] = useState("");
 
   const loadSaved = useCallback(() => {
     try {
@@ -143,6 +144,13 @@ export function HomeNearby({ cards }: { cards: SpotCard[] }) {
     );
   }, [fetchNearby, radius]);
 
+  const resetToDistrict = useCallback(() => {
+    setNearby(null);
+    setPosition(null);
+    setOpenNow(false);
+    setQuery("");
+  }, []);
+
   const districtCards = useMemo(
     () =>
       cards
@@ -152,9 +160,22 @@ export function HomeNearby({ cards }: { cards: SpotCard[] }) {
   );
 
   const visible = nearby ?? districtCards;
+  const normalizedQuery = query.trim().toLowerCase();
+
+  const searched = useMemo(() => {
+    if (!normalizedQuery) return visible;
+    return visible.filter((spot) =>
+      [spot.name_ml, spot.name_en, spot.town, spot.district]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase()
+        .includes(normalizedQuery),
+    );
+  }, [visible, normalizedQuery]);
+
   const filtered = useMemo(
-    () => (openNow ? visible.filter((spot) => spot.status === "open_now") : visible),
-    [visible, openNow],
+    () => (openNow ? searched.filter((spot) => spot.status === "open_now") : searched),
+    [searched, openNow],
   );
 
   const districtLabel = t(`districts.names.${districtSlug(district) ?? "kannur"}`);
@@ -189,15 +210,45 @@ export function HomeNearby({ cards }: { cards: SpotCard[] }) {
               {t("hero.subtitle")}
             </p>
 
-            <button
-              type="button"
-              onClick={findNearMe}
-              disabled={loading}
-              className="btn-primary mt-8 min-h-12 justify-center px-6 text-sm"
+            <form
+              role="search"
+              onSubmit={(event) => {
+                event.preventDefault();
+                document.getElementById("nearby")?.scrollIntoView({
+                  behavior: "smooth",
+                  block: "start",
+                });
+              }}
+              className="mt-8 flex w-full max-w-xl items-center gap-1.5 rounded-full border border-line bg-surface/95 p-1.5 shadow-soft backdrop-blur"
             >
-              <LocateIcon className="h-4 w-4" />
-              {loading ? t("hero.locating") : t("hero.find")}
-            </button>
+              <SearchIcon className="ml-2.5 h-4 w-4 shrink-0 text-mute" />
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder={t("hero.searchPlaceholder")}
+                aria-label={t("hero.searchPlaceholder")}
+                className="min-h-10 min-w-0 flex-1 bg-transparent px-1.5 text-sm text-ink outline-none placeholder:text-mute [&::-webkit-search-cancel-button]:hidden"
+              />
+              <button
+                type="submit"
+                className="hidden min-h-10 shrink-0 items-center rounded-full px-3 text-[13px] font-medium text-ink transition-colors hover:bg-cream-100 sm:inline-flex"
+              >
+                {t("hero.search")}
+              </button>
+              <button
+                type="button"
+                onClick={findNearMe}
+                disabled={loading}
+                aria-label={loading ? t("hero.locating") : t("hero.useLocation")}
+                className="btn-primary min-h-10 shrink-0 gap-1.5 px-4 text-[13px]"
+              >
+                <LocateIcon className="h-4 w-4" />
+                <span className="hidden sm:inline">
+                  {loading ? t("hero.locating") : t("hero.useLocation")}
+                </span>
+              </button>
+            </form>
 
             {denied && (
               <p className="mt-5 max-w-md rounded-[10px] border border-line bg-surface px-4 py-3 text-xs leading-5 text-mute">
@@ -223,26 +274,48 @@ export function HomeNearby({ cards }: { cards: SpotCard[] }) {
           <div>
             <h2 className="section-title">{t("nearby.title")}</h2>
             <p className="section-subtitle mx-auto sm:mx-0" aria-live="polite">
-              {nearby
+              {nearby || normalizedQuery
                 ? t("nearby.resultsCount", { count: filtered.length })
                 : t("nearby.districtIntro", { district: districtLabel })}
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setOpenNow((value) => !value)}
-            aria-pressed={openNow}
-            className={cn(
-              "chip",
-              openNow
-                ? "border-brand-800 bg-brand-800 text-white"
-                : "border-line bg-surface text-mute hover:border-brand-300 hover:text-ink",
+          <div className="flex flex-wrap items-center justify-center gap-3 sm:justify-end">
+            {normalizedQuery && (
+              <button
+                type="button"
+                onClick={() => setQuery("")}
+                className="text-[13px] font-medium text-brand-800 underline decoration-brand-300 underline-offset-4 transition-colors hover:decoration-brand-700"
+              >
+                {t("nearby.clearSearch")}
+              </button>
             )}
-          >
-            <span className={cn("h-1.5 w-1.5 rounded-full", openNow ? "bg-white" : "bg-brand-600")} />
-            {t("nearby.openNow")}
-          </button>
+            {nearby && (
+              <button
+                type="button"
+                onClick={resetToDistrict}
+                className="text-[13px] font-medium text-brand-800 underline decoration-brand-300 underline-offset-4 transition-colors hover:decoration-brand-700"
+              >
+                {t("nearby.useDistrict", { district: districtLabel })}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setOpenNow((value) => !value)}
+              aria-pressed={openNow}
+              className={cn(
+                "chip",
+                openNow
+                  ? "border-brand-800 bg-brand-800 text-white"
+                  : "border-line bg-surface text-mute hover:border-brand-300 hover:text-ink",
+              )}
+            >
+              <span
+                className={cn("h-1.5 w-1.5 rounded-full", openNow ? "bg-white" : "bg-brand-600")}
+              />
+              {t("nearby.openNow")}
+            </button>
+          </div>
         </div>
 
         {offline && (
@@ -263,50 +336,73 @@ export function HomeNearby({ cards }: { cards: SpotCard[] }) {
             <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-brand-100 text-brand-800">
               <SearchIcon className="h-7 w-7" />
             </span>
-            <h3 className="mt-4 font-display text-2xl font-normal text-ink">
-              {t("nearby.emptyTitle")}
-            </h3>
-            <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-mute">
-              {t("nearby.emptyBody")}
-            </p>
-            <div className="mt-5 flex flex-col items-center justify-center gap-2 sm:flex-row">
-              <label className="text-sm text-mute" htmlFor="radius">
-                {t("nearby.radius")}
-              </label>
-              <select
-                id="radius"
-                value={radius}
-                onChange={(event) => setRadius(Number(event.target.value))}
-                className="input min-h-11 w-auto py-1.5"
-              >
-                <option value={10_000}>{t("nearby.radius10")}</option>
-                <option value={25_000}>{t("nearby.radius25")}</option>
-                <option value={50_000}>{t("nearby.radius50")}</option>
-              </select>
-              {position && (
+
+            {normalizedQuery ? (
+              <>
+                <h3 className="mt-4 font-display text-2xl font-normal text-ink">
+                  {t("nearby.noSearchTitle", { query: query.trim() })}
+                </h3>
+                <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-mute">
+                  {t("nearby.noSearchBody")}
+                </p>
                 <button
                   type="button"
-                  onClick={() => void fetchNearby(position.lat, position.lng, radius)}
-                  className="btn-secondary"
+                  onClick={() => setQuery("")}
+                  className="btn-primary mt-5"
                 >
-                  {t("nearby.searchAgain")}
+                  {t("nearby.clearSearch")}
                 </button>
-              )}
-              {nearby && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setNearby(null);
-                    setPosition(null);
-                  }}
-                  className="btn-secondary"
-                >
-                  {t("nearby.useDistrict", { district: districtLabel })}
-                </button>
-              )}
-            </div>
-            {!nearby && (
-              <p className="mt-5 text-xs text-mute">{t("nearby.shareLocation")}</p>
+              </>
+            ) : (
+              <>
+                <h3 className="mt-4 font-display text-2xl font-normal text-ink">
+                  {t("nearby.emptyTitle")}
+                </h3>
+                <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-mute">
+                  {nearby ? t("nearby.outsideRadius") : t("nearby.emptyBody")}
+                </p>
+                <div className="mt-5 flex flex-col items-center justify-center gap-2 sm:flex-row">
+                  {nearby && (
+                    <button type="button" onClick={resetToDistrict} className="btn-primary">
+                      {t("nearby.useDistrict", { district: districtLabel })}
+                    </button>
+                  )}
+                  {openNow && (
+                    <button
+                      type="button"
+                      onClick={() => setOpenNow(false)}
+                      className="btn-secondary"
+                    >
+                      {t("nearby.clearFilters")}
+                    </button>
+                  )}
+                  <label className="text-sm text-mute" htmlFor="radius">
+                    {t("nearby.radius")}
+                  </label>
+                  <select
+                    id="radius"
+                    value={radius}
+                    onChange={(event) => setRadius(Number(event.target.value))}
+                    className="input min-h-11 w-auto py-1.5"
+                  >
+                    <option value={10_000}>{t("nearby.radius10")}</option>
+                    <option value={25_000}>{t("nearby.radius25")}</option>
+                    <option value={50_000}>{t("nearby.radius50")}</option>
+                  </select>
+                  {position && (
+                    <button
+                      type="button"
+                      onClick={() => void fetchNearby(position.lat, position.lng, radius)}
+                      className="btn-secondary"
+                    >
+                      {t("nearby.searchAgain")}
+                    </button>
+                  )}
+                </div>
+                {!nearby && (
+                  <p className="mt-5 text-xs text-mute">{t("nearby.shareLocation")}</p>
+                )}
+              </>
             )}
           </div>
         )}

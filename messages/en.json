@@ -24,13 +24,16 @@
     "find": "Find food near me",
     "locating": "Finding your location…",
     "districtLabel": "Choose a district",
-    "permissionDenied": "Location permission was denied. You can choose a district below.",
+    "permissionDenied": "Location permission was denied. Search above, or show all of Kannur below.",
     "geoUnsupported": "Your browser cannot share location. Choose a district below.",
     "geoError": "We could not get your location. Please try again or choose a district.",
     "eyebrow": "Nearby, right now",
     "badgeDistricts": "14 districts",
     "badgeWelcome": "Temples · kavus · ambalams",
-    "mapLabel": "Map of temples serving annadanam"
+    "mapLabel": "Map of temples serving annadanam",
+    "searchPlaceholder": "Search a temple or town",
+    "search": "Search",
+    "useLocation": "Near me"
   },
   "nearby": {
     "title": "Temples near you",
@@ -62,7 +65,11 @@
     "mapLabel": "Map of free food places",
     "showingDistrict": "Showing {district}",
     "useDistrict": "Show {district}",
-    "searchAgain": "Search this area again"
+    "searchAgain": "Search this area again",
+    "noSearchTitle": "No match for “{query}”",
+    "noSearchBody": "Try another spelling or a town name, or clear the search.",
+    "clearSearch": "Clear search",
+    "outsideRadius": "No places inside your search radius. Show all of Kannur instead."
   },
   "status": {
     "open_now": "Open now",
