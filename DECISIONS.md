@@ -1,157 +1,119 @@
 # Decisions
 
-This file records the choices behind the current build. Check it before changing
-the product. Setup steps are kept in the project conversation, not here.
+Only choices that are not obvious from the code live here. Setup steps stay in
+the project conversation.
 
-## Product scope
+## Scope
 
-- **Temples only.** V0 is for Kerala temples, kavus and ambalams that serve free
-  annadanam. The database still has the old `spot_type` values so existing rows
-  are not destroyed, but the public UI, submit form and admin editor only create
-  temples. No type filter is shown, because every result is a temple.
-- **Kannur first.** The public data set stays in Kannur until real entries exist
-  for other districts.
-- **No login to browse.** Google login is only for adding a place or suggesting a
+- **Temples, kavus and ambalams only.** The old `spot_type` enum has been removed
+  from the schema, not hidden. The product does not list other faiths or
+  restaurants.
+- **Kannur first.** Public data stays in Kannur until real entries exist
+  elsewhere. The bundled fallback contains all 68 Kannur places from
+  `references/text.md`.
+- **No login to browse.** Google login is only needed to add a place or suggest a
   correction.
-- **Malayalam first.** Malayalam is the default and English is one tap away. The
-  switch keeps the same page and must not move the layout.
+- **Malayalam is the default.** English is one tap away. Switching language keeps
+  the same page and must not move the layout.
 
-## The list card (quiet row)
+## The list
 
-The card answers three questions only: which place, is food available today, and
-how far. It shows:
-
-- a status dot and one short status line;
-- the place name;
-- town and district;
-- distance, once location is shared;
-- a whole-card link to the detail page.
-
-The arrow is hidden until hover and sits beside the name, not at the card edge.
-On hover the name turns leaf green and the arrow slides in. The card does not
-repeat "temple", "community list", "location approximate", the full time range,
-meal type or a second Directions button. Those live on the detail page.
-
-Ten card variants were built on a temporary `/tryouts` page. The owner chose
-"quiet row" (variant 01), the production card was replaced, and the tryout page
-was deleted.
+- The card shows only: today's status, place name, town/district, distance and an
+  estimated travel time. Everything else is on the detail page.
+- Hover makes the name visibly heavier with a hairline text stroke (no width
+  change), and the arrow slides in beside the name. On touch screens there is no
+  hover, so the arrow is visible by default.
+- The home list is a split view on desktop: list on the left, map on the right.
+  Clicking a pin filters the list to that place; "Show all" clears it.
+- "Near me" and search both scroll to the same results section, so the response is
+  visible immediately.
 
 ## Look and type
 
 - Palette: paper `#fbf7ef`, surface `#fffdf8`, ink `#221f1a`, muted `#6a6258`,
   line `#e8decd`, cream `#f5ebdd`, brand green `#3d5a46`, deep green `#2f4a38`,
-  pale sage `#e1eee2`/`#dce8dd`. No orange, terracotta, marigold or red-orange
-  UI tints. No pure black or pure white.
-- The primary button is ink, not green. Green is the brand and community colour.
-- English type is Optima. Optima is a paid Linotype font and cannot be bundled,
-  so the stack asks for Optima first (macOS/iOS have it) and falls back to the
-  open Belleza face, which has the same flared, humanist feel. Malayalam uses
-  Noto Serif/Sans Malayalam.
-- The hero uses the temple-at-dawn photograph, not a map. The map stays on the
-  detail page.
-- The header is not sticky and has only the logo and language switch. The footer
-  shows the paddy-field image behind the wordmark.
+  pale sage `#e1eee2`/`#dce8dd`. No orange, terracotta, marigold or red-orange UI
+  tints. No pure black or pure white.
+- The primary button is ink. Green is the brand and community colour, not the CTA.
+- English type is **Inter**. Malayalam uses Noto Serif/Sans Malayalam. Earlier
+  Optima/Belleza ideas were dropped because Optima is paid and Belleza is not a
+  dependable system font.
+- The header is not sticky and contains only the logo and language switch. The
+  hero uses the temple-at-dawn photograph; the map lives on the detail page and in
+  the split view.
 - Motion is limited to the hero entrance, slow mist/motes, a small card lift and
   press scale. Reduced motion is respected.
 
-## Hero search and location
-
-The hero has one search bar with two ways to start: type a temple or town, or
-press "Near me". Both scroll to the same list. "Near me" asks for location; if it
-is denied, the user can still search or show all of Kannur. This is the
-"choose your town first, near me second" order, kept inside one control.
-
 ## Data and pins
 
-- Supabase is the source of truth when credentials exist. `lib/fallback.ts` is a
-  local sample of 12 known Kannur entries, used only when Supabase is not
-  configured. It keeps search, distance, status and detail pages working during
-  design work.
-- Fallback pins are town centroids, not temple pins. The detail page says the pin
-  is approximate and Directions searches by name. The production path is exact
-  pins from the importer, `pnpm geocode`, or the admin "Place pin" tool.
-- Google Maps pins cannot be copied wholesale. Google's data is proprietary and
-  its APIs are paid and licensed. Exact pins are achieved by storing the
-  coordinates once (from the temple's own address, a Google Maps share link, OSM,
-  or a site visit) in our database. After that they are ours to show on
-  OpenStreetMap.
-- `spot_type` stays in the schema for compatibility. It is not shown publicly.
+- Supabase is the source of truth when credentials exist. Without them,
+  `lib/fallback.ts` reads the generated `lib/kannur-data.ts` so the list, status,
+  distance, calendar and detail pages still work.
+- Fallback pins are mostly town centroids, not temple gates. The detail page says
+  the pin is approximate, and Directions searches by name instead of routing to a
+  false pin.
+- A Google Maps share link is stored as text and its coordinates are extracted in
+  the browser (`lib/maps.ts`). This is not Google API usage: the coordinates become
+  our own data and are drawn on OpenStreetMap.
+- Travel time is a stated estimate, not Google's traffic model: roughly 22 km/h
+  under 5 km, 32 km/h under 15 km, 42 km/h above that. It is labelled "min" and is
+  never presented as a promise.
+- Imported spots start with no pin until the CSV or admin supplies one. The seed
+  script writes pins through the service-role-only `seed_spot_location` function.
 
 ## Calendar
 
 - `pnpm calendar` generates Malayalam calendar rows with Swiss Ephemeris
   (`sweph`), Lahiri ayanamsa and a Kochi sunrise day boundary. Swiss Ephemeris is
-  the astronomy library; the calendar itself is the Malayalam/Kerala calendar.
-- The generator writes `supabase/seed/calendar/calendar_days.csv` and `.sql`.
-  These are committed build artefacts, which is why they appear in git.
+  the astronomy library; the product feature is the Malayalam/Kerala calendar.
 - Day 1 is the civil date of the solar ingress (Sankramam). Nakshatra and tithi
-  are computed at the same sunrise and are approximate. Check against a printed
+  are computed at that sunrise and are approximate. Check against a printed
   Kerala calendar before launch.
-- Mandalakalam and Navaratri are date-range flags, not astronomical calculations.
+- Tithi/paksha were removed as **schedule rule kinds** because Malayalam speakers
+  do not use "Shashti" as a normal scheduling word and the owner did not want it
+  in the contribution form. The calendar table still stores tithi for calendar
+  display.
+- The calendar page shows a month grid, the Malayalam date and nakshatra of each
+  day, and how many places serve food. Clicking a day lists those places.
+- Theyyam is a separate, optional layer. It is not the same as the Malayalam
+  calendar and is not built yet.
 
-## Seeding and geocoding
+## Security and review
 
-- `pnpm seed` reads `data/seed/kannur.csv` (recurring timings) and
-  `data/seed/kannur-events.csv` (festival/special meals), plus the generated
-  calendar CSV, and writes them to Supabase using the `service_role` key.
-- It is idempotent: spots upsert on slug, calendar rows on date, rules are
-  replaced for the seeded spots, and identical events are not duplicated.
-- Imported spots start with no pin, so they appear on district pages but not in
-  nearby results until they have coordinates.
-- `pnpm geocode` uses Nominatim (OpenStreetMap) one request at a time, accepts
-  only Kerala results, and falls back to the town centre with
-  `location_source = 'town_centroid'`. Fix wrong pins in the admin.
+- RLS is on for every table. Public reads use security-definer RPCs; writes check
+  `is_admin()` again inside the database.
+- The `anon` key is public. The `service_role` key bypasses RLS and is server-only;
+  it must never have a `NEXT_PUBLIC_` prefix or be committed.
+- Submissions are rate-limited to 10 per signed-in user per IST day by a trigger.
+- Approving a submission marks it verified and public immediately. Hiding a place
+  (`is_active = false`) removes it without deleting history.
+- Non-admins see a "not authorised" page, not a 404. The admin review screen uses
+  the real form, not a raw JSON editor. Rejection needs no reason.
+- A Google Maps link can be pasted in submit and admin; the pin moves when
+  coordinates are found.
 
-## Security
+## SEO
 
-- Row level security (RLS) is on for every table. The public can read active
-  spots; writes go through functions that check `is_admin()`.
-- The `anon` key is public and safe in the browser. The `service_role` key
-  bypasses RLS and is used only by server scripts. It must never have a
-  `NEXT_PUBLIC_` prefix or be committed.
-- Submissions are rate-limited to 10 per signed-in user per IST day by a database
-  trigger. The UI shows a friendly message, but the database is the source of
-  truth.
-- Approving an edit or new place marks it verified and public immediately.
-  Hiding a place (`is_active = false`) removes it from public pages without
-  deleting it.
-- Non-admins get a 404 on `/admin`. The database re-checks `is_admin()` inside
-  the write functions, so a forged request still fails.
+- Every page has a self-canonical and `ml`/`en`/`x-default` alternates.
+- `sitemap.xml` lists home, calendar, populated district pages and every spot in
+  both languages. `robots.txt` blocks admin, submit, login, auth and API routes.
+- Home emits `WebSite` JSON-LD; spot pages emit `Place` JSON-LD with geo and
+  address. `llms.txt` gives assistants a plain-text index.
+- The 404 page is branded and offers the map and calendar. `CONTENT_PLAN.md` holds
+  the editorial plan.
 
 ## Tests
 
 - `pnpm test` is Vitest: validation, schedule wording, calendar dates and
   translation-key parity.
-- `pnpm test:e2e` is Playwright: it starts the dev server, loads the home page,
-  switches language, opens a spot, and checks that location returns nearby
-  results. It runs against the bundled fallback when Supabase is absent.
-- `pnpm test:db` starts a disposable PostGIS Docker container, applies the
-  migrations, and checks nearby queries and RLS. Docker is only needed for this
-  optional database test.
-- A smoke test is a short, broad check that the main path still works; it is not
-  a full test of every feature.
+- `pnpm test:e2e` is Playwright: home, language switch, spot page and a mocked
+  location returning nearby results. It runs against the fallback.
+- `pnpm test:db` is an optional PostGIS Docker test for nearby queries and RLS.
 
-## Known gaps / next
+## Known gaps
 
-- No Supabase project or credentials yet, so the app runs on the fallback sample.
-- The full ~68-entry Kannur list and exact temple pins are still missing.
-- Exact pins can be added later in the admin; no data is lost by starting with
-  town centroids.
-- The "Temples near you" split view (list left, map right, click a pin to filter,
-  reset button) is the next UI build.
-- The Theyyam calendar from dtpckannur.com should be imported by a script into
-  dated events, shown only while active and filtered by district/proximity, not
-  scraped at request time.
-- An admin "Serving today / Not serving today" override is recommended for
-  festival days and cancellations.
-- The SEO layer (unique metadata, canonicals, hreflang, sitemap, robots, JSON-LD,
-  custom 404, `llms.txt`) and `CONTENT_PLAN.md` are still to do.
-- A short YouTube how-to video is planned before launch.
-
-## Superseded
-
-Earlier decisions that no longer describe the site: the terracotta/marigold
-palette, the hero Leaflet map, the sticky header with an "Add a temple" pill, the
-spot-type and meal filters, and the `/tryouts` card page. They were replaced by
-the green palette, the photo hero, the minimal header, one "Open now" control and
-the quiet-row card.
+- No Supabase project yet, so the app runs on the bundled 68-place dataset.
+- Exact temple pins and real photos still need owner/contributor input.
+- Theyyam events, a live "serving today" override and an admin pin-review queue
+  are not built.
+- A short YouTube how-to is planned before launch.

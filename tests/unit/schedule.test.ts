@@ -18,8 +18,6 @@ function rule(overrides: Partial<ScheduleRow>): ScheduleRow {
     day_of_month: null,
     ml_day: null,
     nakshathra: null,
-    tithi: null,
-    paksha: null,
     season: null,
     start_time: "12:00:00",
     end_time: "14:30:00",
@@ -44,15 +42,6 @@ describe("describeRule", () => {
     expect(described.when).toContain("days.0");
     expect(described.when).toContain("days.5");
     expect(described.time).toContain("approximate");
-  });
-
-  it("uses the special name for Krishna Paksha Amavasya", () => {
-    const described = describeRule(
-      rule({ kind: "tithi", tithi: 15, paksha: "krishna" }),
-      "en",
-      t,
-    );
-    expect(described.when).toContain("krishnaTithiNames.15");
   });
 
   it("adds the season and validity range", () => {

@@ -45,7 +45,7 @@ begin
   end if;
   for r in select * from jsonb_array_elements(p_rules) loop
     insert into schedules (
-      spot_id, kind, days_of_week, nth, day_of_month, ml_day, nakshathra, tithi, paksha,
+      spot_id, kind, days_of_week, nth, day_of_month, ml_day, nakshathra,
       season, start_time, end_time, time_is_approx, meal, note_ml, note_en, valid_from, valid_until
     ) values (
       p_spot_id,
@@ -57,8 +57,6 @@ begin
       nullif(r->>'day_of_month', '')::int,
       nullif(r->>'ml_day', '')::int,
       nullif(r->>'nakshathra', ''),
-      nullif(r->>'tithi', '')::int,
-      nullif(r->>'paksha', ''),
       nullif(r->>'season', '')::season_kind,
       (r->>'start_time')::time,
       (r->>'end_time')::time,
@@ -147,7 +145,6 @@ declare
   v_spot_id uuid;
   v_name text;
   v_town text;
-  v_type spot_type;
   v_location geography(Point,4326);
 begin
   if not is_admin() then
@@ -167,7 +164,6 @@ begin
   if sub.kind = 'new_spot' then
     v_name := coalesce(nullif(p->>'name_en', ''), p->>'name_ml');
     v_town := nullif(p->>'town', '');
-    v_type := coalesce(nullif(p->>'type', ''), 'other')::spot_type;
     if nullif(p->'location'->>'lat', '') is not null and nullif(p->'location'->>'lng', '') is not null then
       v_location := ST_SetSRID(
         ST_MakePoint((p->'location'->>'lng')::float8, (p->'location'->>'lat')::float8),
@@ -178,15 +174,14 @@ begin
     end if;
 
     insert into spots (
-      slug, name_ml, name_en, name_en_is_auto, type, district, town, location, location_source,
-      address_ml, address_en, phone, description_ml, description_en, photo_path,
+      slug, name_ml, name_en, name_en_is_auto, district, town, location, location_source,
+      address_ml, address_en, phone, maps_url, description_ml, description_en, photo_path,
       verification, verified_at, source_note
     ) values (
       unique_spot_slug(v_name, v_town),
       p->>'name_ml',
       nullif(p->>'name_en', ''),
       coalesce((p->>'name_en_is_auto')::boolean, false),
-      v_type,
       p->>'district',
       v_town,
       v_location,
@@ -194,6 +189,7 @@ begin
       nullif(p->>'address_ml', ''),
       nullif(p->>'address_en', ''),
       nullif(p->>'phone', ''),
+      nullif(p->>'maps_url', ''),
       nullif(p->>'description_ml', ''),
       nullif(p->>'description_en', ''),
       coalesce(nullif(p->>'photo_path', ''), sub.photo_path),
@@ -216,7 +212,6 @@ begin
     update spots set
       name_ml = case when p ? 'name_ml' then p->>'name_ml' else name_ml end,
       name_en = case when p ? 'name_en' then nullif(p->>'name_en', '') else name_en end,
-      type = case when p ? 'type' then (p->>'type')::spot_type else type end,
       district = case when p ? 'district' then p->>'district' else district end,
       town = case when p ? 'town' then nullif(p->>'town', '') else town end,
       location = case
@@ -227,6 +222,7 @@ begin
       address_ml = case when p ? 'address_ml' then nullif(p->>'address_ml', '') else address_ml end,
       address_en = case when p ? 'address_en' then nullif(p->>'address_en', '') else address_en end,
       phone = case when p ? 'phone' then nullif(p->>'phone', '') else phone end,
+      maps_url = case when p ? 'maps_url' then nullif(p->>'maps_url', '') else maps_url end,
       description_ml = case when p ? 'description_ml' then nullif(p->>'description_ml', '') else description_ml end,
       description_en = case when p ? 'description_en' then nullif(p->>'description_en', '') else description_en end,
       photo_path = case when p ? 'photo_path' then nullif(p->>'photo_path', '') else photo_path end,
@@ -262,7 +258,7 @@ begin
 end;
 $$;
 
-create or replace function reject_submission(submission_id uuid, note text)
+create or replace function reject_submission(submission_id uuid, note text default null)
 returns void
 language plpgsql
 security definer
@@ -271,9 +267,6 @@ as $$
 begin
   if not is_admin() then
     raise exception 'not authorized' using errcode = '42501';
-  end if;
-  if note is null or btrim(note) = '' then
-    raise exception 'a rejection note is required' using errcode = 'P0001';
   end if;
   update submissions
   set status = 'rejected',

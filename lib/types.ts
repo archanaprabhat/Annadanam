@@ -3,7 +3,6 @@ import type {
   MealType,
   NearbySpotRow,
   ScheduleRow,
-  SpotType,
   Verification,
 } from "./supabase/database.types";
 
@@ -12,7 +11,6 @@ export type PublicSpotRow = {
   slug: string;
   name_ml: string;
   name_en: string | null;
-  type: SpotType;
   district: string;
   town: string | null;
   lat: number | null;
@@ -20,6 +18,7 @@ export type PublicSpotRow = {
   verification: Verification;
   photo_path: string | null;
   location_source: string | null;
+  maps_url?: string | null;
 };
 
 export type SpotCard = {
@@ -27,7 +26,6 @@ export type SpotCard = {
   slug: string;
   name_ml: string;
   name_en: string | null;
-  type: SpotType;
   district: string;
   town: string | null;
   lat: number | null;
@@ -35,6 +33,7 @@ export type SpotCard = {
   distance_m?: number;
   verification: Verification;
   location_source: string | null;
+  maps_url?: string | null;
   status?: "open_now" | "later_today" | "upcoming";
   next_start?: string;
   next_end?: string;
@@ -87,7 +86,6 @@ export function nearbyToCard(row: NearbySpotRow): SpotCard {
     slug: row.slug,
     name_ml: row.name_ml,
     name_en: row.name_en,
-    type: row.type,
     district: row.district,
     town: row.town,
     lat: row.lat,
@@ -95,6 +93,7 @@ export function nearbyToCard(row: NearbySpotRow): SpotCard {
     distance_m: row.distance_m,
     verification: row.verification,
     location_source: row.location_source,
+    maps_url: row.maps_url ?? null,
     status: row.status,
     next_start: row.next_start,
     next_end: row.next_end,

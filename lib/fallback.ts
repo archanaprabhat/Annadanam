@@ -4,269 +4,29 @@ import type {
   EventRow,
   MealType,
   ScheduleRow,
-  SpotType,
   Verification,
 } from "./supabase/database.types";
 import type { PublicSpotRow, SpecialEvent, SpotCard, SpotDetail } from "./types";
+import { LOCAL_CALENDAR } from "./calendar-data";
+import { LOCAL_SPOTS, type LocalSchedule, type LocalSpot } from "./kannur-data";
 
 /**
  * Local V0 dataset used when Supabase is not configured yet.
  *
- * The coordinates are deliberately town-centroid approximations, not claimed
- * temple pins. They make distance sorting work in the demo; the production
- * dataset uses the geocoder and the owner fixes exact pins in the admin.
+ * The list is generated from the owner's Kannur CSV. Most pins are town
+ * centroids, not claimed temple pins, so cards say "Location approximate".
+ * The production dataset uses the geocoder and the owner fixes exact pins in
+ * the admin.
  */
-type LocalSchedule = {
-  kind: ScheduleRow["kind"];
-  days_of_week?: number[];
-  nth?: number;
-  day_of_month?: number;
-  ml_day?: number;
-  nakshathra?: string;
-  tithi?: number;
-  paksha?: string;
-  start_time: string;
-  end_time: string;
-  time_is_approx: boolean;
+const spots: LocalSpot[] = LOCAL_SPOTS;
+
+export type LocalStatus = {
+  status: "open_now" | "later_today" | "upcoming";
+  next_start: string;
+  next_end: string;
   meal: MealType;
-  note_ml?: string | null;
-  note_en?: string | null;
+  time_is_approx: boolean;
 };
-
-type LocalSpot = {
-  slug: string;
-  name_ml: string;
-  name_en: string;
-  type: SpotType;
-  district: string;
-  town: string;
-  lat: number;
-  lng: number;
-  verification: Verification;
-  schedules: LocalSchedule[];
-  description_ml?: string;
-  description_en?: string;
-};
-
-const spots: LocalSpot[] = [
-  {
-    slug: "cherukunnu-sree-annapoorneshwari-temple",
-    name_ml: "ചെറുകുന്ന് ശ്രീ അന്നപൂർണേശ്വരി ക്ഷേത്രം",
-    name_en: "Cherukunnu Sree Annapoorneshwari Temple",
-    type: "temple",
-    district: "Kannur",
-    town: "Cherukunnu",
-    lat: 11.9973,
-    lng: 75.2954,
-    verification: "community_list",
-    description_ml: "ചെറുകുന്ന് അന്നപൂർണേശ്വരി ക്ഷേത്രത്തിൽ ദിവസേന ഉച്ചയ്ക്കും രാത്രിയിലും അന്നദാനം നടക്കുന്നു.",
-    description_en: "Daily annadanam at Cherukunnu Annapoorneshwari Temple, at lunch and dinner.",
-    schedules: [
-      {
-        kind: "daily",
-        start_time: "12:45",
-        end_time: "14:00",
-        time_is_approx: true,
-        meal: "lunch",
-      },
-      {
-        kind: "daily",
-        start_time: "19:45",
-        end_time: "21:00",
-        time_is_approx: true,
-        meal: "dinner",
-      },
-    ],
-  },
-  {
-    slug: "kanjirangad-sree-vaidyanatha-temple",
-    name_ml: "കാഞ്ഞിരങ്ങാട് ശ്രീ വൈദ്യനാഥ ക്ഷേത്രം",
-    name_en: "Kanjirangad Sree Vaidyanatha Temple",
-    type: "temple",
-    district: "Kannur",
-    town: "Kanjirangad",
-    lat: 12.05,
-    lng: 75.37,
-    verification: "community_list",
-    schedules: [
-      {
-        kind: "weekly",
-        days_of_week: [0],
-        start_time: "12:00",
-        end_time: "14:30",
-        time_is_approx: true,
-        meal: "kanji",
-        note_ml: "ഔഷധക്കഞ്ഞി",
-        note_en: "Medicinal kanji",
-      },
-    ],
-  },
-  {
-    slug: "echur-mahadeva-temple",
-    name_ml: "ഏച്ചൂർ മഹാദേവക്ഷേത്രം",
-    name_en: "Echur Mahadeva Temple",
-    type: "temple",
-    district: "Kannur",
-    town: "Echur",
-    lat: 11.901,
-    lng: 75.4458,
-    verification: "community_list",
-    schedules: [
-      {
-        kind: "monthly_nth_weekday",
-        days_of_week: [0],
-        nth: 1,
-        start_time: "12:00",
-        end_time: "14:30",
-        time_is_approx: true,
-        meal: "lunch",
-      },
-    ],
-  },
-  {
-    slug: "thuravoor-narasimha-swami-temple",
-    name_ml: "തുറവൂർ നരസിംഹ സ്വാമി ക്ഷേത്രം",
-    name_en: "Thuravoor Narasimha Swami Temple",
-    type: "temple",
-    district: "Kannur",
-    town: "Thuravoor",
-    lat: 11.98,
-    lng: 75.35,
-    verification: "community_list",
-    schedules: [
-      {
-        kind: "nakshathra",
-        nakshathra: "thiruvonam",
-        start_time: "12:00",
-        end_time: "14:30",
-        time_is_approx: true,
-        meal: "lunch",
-      },
-    ],
-  },
-  {
-    slug: "pinarayi-vairighataka-bhagavathi-temple",
-    name_ml: "പിണറായി വൈരിഘാതക ഭഗവതി ക്ഷേത്രം",
-    name_en: "Pinarayi Vairighataka Bhagavathi Temple",
-    type: "temple",
-    district: "Kannur",
-    town: "Pinarayi",
-    lat: 11.8103,
-    lng: 75.4948,
-    verification: "community_list",
-    schedules: [
-      {
-        kind: "malayalam_date",
-        ml_day: 1,
-        start_time: "12:00",
-        end_time: "14:30",
-        time_is_approx: true,
-        meal: "lunch",
-      },
-    ],
-  },
-  {
-    slug: "meenkulam-sree-krishna-temple",
-    name_ml: "മീൻകുളം ശ്രീ കൃഷ്ണ ക്ഷേത്രം",
-    name_en: "Meenkulam Sree Krishna Temple",
-    type: "temple",
-    district: "Kannur",
-    town: "Kadalayi",
-    lat: 11.8439,
-    lng: 75.402,
-    verification: "community_list",
-    schedules: [],
-  },
-  {
-    slug: "cherukunnu-kundile-valappil",
-    name_ml: "ചെറുകുന്ന് കുണ്ടിലെ വലപ്പിൽ",
-    name_en: "Cherukunnu Kundile Valappil",
-    type: "temple",
-    district: "Kannur",
-    town: "Cherukunnu",
-    lat: 11.9973,
-    lng: 75.2954,
-    verification: "community_list",
-    schedules: [],
-  },
-  {
-    slug: "parassinikkadavu-muthappan-temple",
-    name_ml: "പരശിനിക്കടവ് മുത്തപ്പൻ ക്ഷേത്രം",
-    name_en: "Parassinikkadavu Muthappan Temple",
-    type: "temple",
-    district: "Kannur",
-    town: "Parassinikkadavu",
-    lat: 11.9827,
-    lng: 75.4015,
-    verification: "community_list",
-    description_ml: "പരശിനിക്കടവ് മുത്തപ്പൻ ക്ഷേത്രത്തിൽ ദിവസേന ഉച്ചയ്ക്കും രാത്രിയിലും അന്നദാനം നടക്കുന്നു.",
-    description_en: "Daily annadanam at Parassinikkadavu Muthappan Temple.",
-    schedules: [
-      {
-        kind: "daily",
-        start_time: "12:00",
-        end_time: "14:30",
-        time_is_approx: true,
-        meal: "lunch",
-      },
-      {
-        kind: "daily",
-        start_time: "19:00",
-        end_time: "21:00",
-        time_is_approx: true,
-        meal: "dinner",
-      },
-    ],
-  },
-  {
-    slug: "kunnathoorpadi-muthappan",
-    name_ml: "കുന്നത്തൂർപ്പാടി മുത്തപ്പൻ",
-    name_en: "Kunnathoorpadi Muthappan",
-    type: "temple",
-    district: "Kannur",
-    town: "Kunnathoorpadi",
-    lat: 12.05,
-    lng: 75.45,
-    verification: "community_list",
-    schedules: [],
-  },
-  {
-    slug: "puravoor-lakshmi-narasimha-temple",
-    name_ml: "പുരവൂർ ലക്ഷ്മി നരസിംഹ ക്ഷേത്രം",
-    name_en: "Puravoor Lakshmi Narasimha Temple",
-    type: "temple",
-    district: "Kannur",
-    town: "Puravoor",
-    lat: 11.9264,
-    lng: 75.4607,
-    verification: "community_list",
-    schedules: [],
-  },
-  {
-    slug: "vadeswaram",
-    name_ml: "വടേശ്വരം",
-    name_en: "Vadeswaram",
-    type: "temple",
-    district: "Kannur",
-    town: "Vadeswaram",
-    lat: 12.03,
-    lng: 75.36,
-    verification: "community_list",
-    schedules: [],
-  },
-  {
-    slug: "payyannur-aradhana-mahotsavam",
-    name_ml: "പയ്യന്നൂർ ആരാധന മഹോത്സവം",
-    name_en: "Payyannur Aradhana Mahotsavam",
-    type: "temple",
-    district: "Kannur",
-    town: "Payyannur",
-    lat: 12.1486,
-    lng: 75.2939,
-    verification: "community_list",
-    schedules: [],
-  },
-];
 
 const IST_OFFSET_MINUTES = 330;
 
@@ -288,6 +48,12 @@ function minutes(value: string): number {
 
 function pad(value: number): string {
   return String(value).padStart(2, "0");
+}
+
+function dateKeyFromOffset(offset: number): string {
+  const base = parts();
+  const day = new Date(Date.UTC(base.year, base.month, base.date + offset));
+  return `${day.getUTCFullYear()}-${pad(day.getUTCMonth() + 1)}-${pad(day.getUTCDate())}`;
 }
 
 function isoAt(offset: number, minutesOfDay: number): string {
@@ -313,32 +79,53 @@ function matchesNth(schedule: LocalSchedule, offset: number): boolean {
   return nthOfMonth(day.getUTCDate()) === schedule.nth;
 }
 
-function matches(schedule: LocalSchedule, offset: number): boolean {
-  const base = parts();
-  const day = new Date(Date.UTC(base.year, base.month, base.date + offset));
+/** Match a recurring rule against one civil day key (YYYY-MM-DD, IST). */
+export function scheduleMatchesDay(schedule: LocalSchedule, dayKey: string): boolean {
+  const day = new Date(`${dayKey}T12:00:00+05:30`);
+  if (Number.isNaN(day.getTime())) return false;
+  const weekday = day.getUTCDay();
+  const dayOfMonth = day.getUTCDate();
+  const cal = LOCAL_CALENDAR[dayKey];
+
   switch (schedule.kind) {
     case "daily":
-      return true;
+      break;
     case "weekly":
-      return (schedule.days_of_week ?? []).includes(day.getUTCDay());
+      if (!(schedule.days_of_week ?? []).includes(weekday)) return false;
+      break;
     case "monthly_date":
-      return day.getUTCDate() === schedule.day_of_month;
-    case "monthly_nth_weekday":
-      return matchesNth(schedule, offset);
-    default:
-      // nakshathra / malayalam_date / tithi need the calendar table. Keep the
-      // spot in the list but leave its status to the real database.
-      return false;
+      if (dayOfMonth !== schedule.day_of_month) return false;
+      break;
+    case "monthly_nth_weekday": {
+      if (!(schedule.days_of_week ?? []).includes(weekday)) return false;
+      if (schedule.nth === -1) {
+        const next = new Date(day.getTime() + 7 * 86_400_000);
+        if (next.getUTCMonth() === day.getUTCMonth()) return false;
+      } else if (nthOfMonth(dayOfMonth) !== schedule.nth) {
+        return false;
+      }
+      break;
+    }
+    case "malayalam_date":
+      if (!cal || cal.ml_day !== schedule.ml_day) return false;
+      break;
+    case "nakshathra":
+      if (!cal || cal.nakshathra !== schedule.nakshathra) return false;
+      break;
   }
+
+  if (schedule.season) {
+    if (!cal) return false;
+    if ( schedule.season === "karkidakam" && !cal.is_karkidakam) return false;
+    if (schedule.season === "mandalakalam" && !cal.is_mandalakalam) return false;
+    if (schedule.season === "navaratri" && !cal.is_navaratri) return false;
+  }
+  return true;
 }
 
-export type LocalStatus = {
-  status: "open_now" | "later_today" | "upcoming";
-  next_start: string;
-  next_end: string;
-  meal: MealType;
-  time_is_approx: boolean;
-};
+function matches(schedule: LocalSchedule, offset: number): boolean {
+  return scheduleMatchesDay(schedule, dateKeyFromOffset(offset));
+}
 
 export function statusForSchedules(schedules: LocalSchedule[]): LocalStatus | null {
   const now = parts();
@@ -347,7 +134,7 @@ export function statusForSchedules(schedules: LocalSchedule[]): LocalStatus | nu
   for (const schedule of schedules) {
     const start = minutes(schedule.start_time);
     const end = minutes(schedule.end_time);
-    for (let offset = 0; offset <= 31; offset += 1) {
+    for (let offset = 0; offset <= 45; offset += 1) {
       if (!matches(schedule, offset)) continue;
       // A window that already ended today is not "upcoming today"; move on.
       if (offset === 0 && now.minutes > end) continue;
@@ -373,6 +160,10 @@ export function statusForSchedules(schedules: LocalSchedule[]): LocalStatus | nu
   };
 }
 
+function verificationOf(spot: LocalSpot): Verification {
+  return spot.verification;
+}
+
 export function fallbackSpots(district?: string): PublicSpotRow[] {
   return spots
     .filter((spot) => !district || spot.district === district)
@@ -381,14 +172,13 @@ export function fallbackSpots(district?: string): PublicSpotRow[] {
       slug: spot.slug,
       name_ml: spot.name_ml,
       name_en: spot.name_en,
-      type: spot.type,
       district: spot.district,
       town: spot.town,
       lat: spot.lat,
       lng: spot.lng,
-      verification: spot.verification,
+      verification: verificationOf(spot),
       photo_path: null,
-      location_source: "town_centroid",
+      location_source: spot.location_source,
     }));
 }
 
@@ -425,14 +215,13 @@ export function fallbackNearby(lat: number, lng: number, radius: number): SpotCa
         slug: spot.slug,
         name_ml: spot.name_ml,
         name_en: spot.name_en,
-        type: spot.type,
         district: spot.district,
         town: spot.town,
         lat: spot.lat,
         lng: spot.lng,
         distance_m: distance,
-        verification: spot.verification,
-        location_source: "town_centroid",
+        verification: verificationOf(spot),
+        location_source: spot.location_source,
         ...(status ?? {}),
       } satisfies SpotCard;
     })
@@ -442,7 +231,7 @@ export function fallbackNearby(lat: number, lng: number, radius: number): SpotCa
         value === "open_now" ? 0 : value === "later_today" ? 1 : value === "upcoming" ? 2 : 3;
       return rank(a.status) - rank(b.status) || (a.distance_m ?? 0) - (b.distance_m ?? 0);
     })
-    .slice(0, 30);
+    .slice(0, 100);
 }
 
 function scheduleRows(spot: LocalSpot): ScheduleRow[] {
@@ -455,9 +244,7 @@ function scheduleRows(spot: LocalSpot): ScheduleRow[] {
     day_of_month: schedule.day_of_month ?? null,
     ml_day: schedule.ml_day ?? null,
     nakshathra: schedule.nakshathra ?? null,
-    tithi: schedule.tithi ?? null,
-    paksha: schedule.paksha ?? null,
-    season: null,
+    season: schedule.season ?? null,
     start_time: schedule.start_time,
     end_time: schedule.end_time,
     time_is_approx: schedule.time_is_approx,
@@ -470,7 +257,7 @@ function scheduleRows(spot: LocalSpot): ScheduleRow[] {
 }
 
 function eventRows(spot: LocalSpot): EventRow[] {
-  if (spot.slug === "kunnathoorpadi-muthappan") {
+  if (spot.slug === "kunnathoorpadi-sree-muthappan-madapura") {
     return [
       {
         id: "fallback-kunnathoorpadi-event-lunch",
@@ -488,7 +275,7 @@ function eventRows(spot: LocalSpot): EventRow[] {
       },
     ];
   }
-  if (spot.slug === "puravoor-lakshmi-narasimha-temple") {
+  if (spot.slug === "puravoor-sree-lakshminarasimha-swami-temple") {
     return [
       {
         id: "fallback-puravoor-event",
@@ -517,14 +304,14 @@ export function fallbackSpotDetail(slug: string): SpotDetail | null {
     slug: spot.slug,
     name_ml: spot.name_ml,
     name_en: spot.name_en,
-    type: spot.type,
     district: spot.district,
     town: spot.town,
     lat: spot.lat,
     lng: spot.lng,
-    verification: spot.verification,
+    verification: verificationOf(spot),
     photo_path: null,
-    location_source: "town_centroid",
+    location_source: spot.location_source,
+    maps_url: null,
     address_ml: null,
     address_en: null,
     phone: null,
@@ -568,4 +355,52 @@ export function fallbackSpecialEvents(): SpecialEvent[] {
         note_en: event.note_en,
       } satisfies SpecialEvent;
     });
+}
+
+export type LocalCalendarEntry = {
+  day: string;
+  ml_month: number;
+  ml_day: number;
+  nakshathra: string;
+  spots: SpotCard[];
+};
+
+/**
+ * One row per day in the range, with the local spots that serve food that day.
+ * Only used when Supabase is not configured. The page hides the Gregorian
+ * month boundary, so pass a focused range.
+ */
+export function fallbackCalendar(from: string, to: string): LocalCalendarEntry[] {
+  const days: LocalCalendarEntry[] = [];
+  const start = new Date(`${from}T12:00:00+05:30`);
+  const end = new Date(`${to}T12:00:00+05:30`);
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return days;
+
+  for (let cursor = start; cursor <= end; cursor = new Date(cursor.getTime() + 86_400_000)) {
+    const key = cursor.toISOString().slice(0, 10);
+    const cal = LOCAL_CALENDAR[key];
+    if (!cal) continue;
+    const serving = spots
+      .filter((spot) => spot.schedules.some((schedule) => scheduleMatchesDay(schedule, key)))
+      .map((spot) => ({
+        id: `fallback-${spot.slug}`,
+        slug: spot.slug,
+        name_ml: spot.name_ml,
+        name_en: spot.name_en,
+        district: spot.district,
+        town: spot.town,
+        lat: spot.lat,
+        lng: spot.lng,
+        verification: verificationOf(spot),
+        location_source: spot.location_source,
+      })) satisfies SpotCard[];
+    days.push({
+      day: key,
+      ml_month: cal.ml_month,
+      ml_day: cal.ml_day,
+      nakshathra: cal.nakshathra,
+      spots: serving,
+    });
+  }
+  return days;
 }

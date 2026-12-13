@@ -1,17 +1,6 @@
 import { z } from "zod";
 import { DISTRICTS } from "./districts";
-import type { MealType, RuleKind, SeasonKind, SpotType } from "./supabase/database.types";
-
-export const SPOT_TYPES = [
-  "temple",
-  "church",
-  "mosque",
-  "gurudwara",
-  "ashram",
-  "ngo",
-  "community_kitchen",
-  "other",
-] as const satisfies readonly SpotType[];
+import type { MealType, RuleKind, SeasonKind } from "./supabase/database.types";
 
 export const MEAL_TYPES = ["breakfast", "lunch", "dinner", "snack", "kanji", "other"] as const satisfies readonly MealType[];
 
@@ -22,7 +11,6 @@ export const RULE_KINDS = [
   "monthly_nth_weekday",
   "malayalam_date",
   "nakshathra",
-  "tithi",
 ] as const satisfies readonly RuleKind[];
 
 export const SEASONS = ["karkidakam", "mandalakalam", "navaratri"] as const satisfies readonly SeasonKind[];
@@ -77,8 +65,6 @@ export const scheduleRuleSchema = z
     day_of_month: optionalNumber(1, 31),
     ml_day: optionalNumber(1, 32),
     nakshathra: z.enum(NAKSHATHRAS).optional(),
-    tithi: optionalNumber(1, 15),
-    paksha: z.enum(["shukla", "krishna"]).optional(),
     season: z.enum(SEASONS).optional(),
     start_time: timeSchema,
     end_time: timeSchema,
@@ -108,9 +94,6 @@ export const scheduleRuleSchema = z
     if (rule.kind === "nakshathra" && !rule.nakshathra) {
       ctx.addIssue({ code: "custom", path: ["nakshathra"], message: "Choose a star." });
     }
-    if (rule.kind === "tithi" && !rule.tithi) {
-      ctx.addIssue({ code: "custom", path: ["tithi"], message: "Enter a tithi." });
-    }
   });
 
 export type ScheduleRuleInput = z.infer<typeof scheduleRuleSchema>;
@@ -126,13 +109,13 @@ const locationSchema = z
 export const spotBaseSchema = z.object({
   name_ml: z.string().trim().min(1).max(200),
   name_en: z.string().trim().max(200).optional(),
-  type: z.enum(SPOT_TYPES),
   district: z.enum(DISTRICTS.map((district) => district.name) as [string, ...string[]]),
   town: z.string().trim().max(120).optional(),
   location: locationSchema,
   address_ml: z.string().trim().max(500).optional(),
   address_en: z.string().trim().max(500).optional(),
   phone: z.string().trim().max(30).optional(),
+  maps_url: z.string().trim().url().max(1000).optional().or(z.literal("")),
   description_ml: z.string().trim().max(2000).optional(),
   description_en: z.string().trim().max(2000).optional(),
   photo_path: z.string().trim().max(500).optional(),

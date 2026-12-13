@@ -51,7 +51,6 @@ as $$
         )
         or (s.kind = 'malayalam_date' and c.ml_day = s.ml_day)
         or (s.kind = 'nakshathra' and lower(c.nakshathra) = lower(s.nakshathra))
-        or (s.kind = 'tithi' and c.tithi = s.tithi and (s.paksha is null or c.paksha = s.paksha))
       )
       and (
         s.season is null
@@ -165,7 +164,6 @@ returns table (
   slug text,
   name_ml text,
   name_en text,
-  type spot_type,
   district text,
   town text,
   lat double precision,
@@ -177,7 +175,8 @@ returns table (
   next_end timestamptz,
   meal meal_type,
   time_is_approx boolean,
-  location_source text
+  location_source text,
+  maps_url text
 )
 language sql
 stable
@@ -189,12 +188,13 @@ as $$
   ),
   candidates as (
     select
-      s.id, s.slug, s.name_ml, s.name_en, s.type, s.district, s.town,
+      s.id, s.slug, s.name_ml, s.name_en, s.district, s.town,
       ST_Y(s.location::geometry) as lat,
       ST_X(s.location::geometry) as lng,
       ST_Distance(s.location, point.g) as distance_m,
       s.verification,
-      s.location_source
+      s.location_source,
+      s.maps_url
     from spots s
     cross join point
     where s.is_active
@@ -218,8 +218,8 @@ as $$
     cross join lateral _best_window(c.id, at_time) w
   )
   select
-    id, slug, name_ml, name_en, type, district, town, lat, lng, distance_m,
-    verification, status, next_start, next_end, meal, time_is_approx, location_source
+    id, slug, name_ml, name_en, district, town, lat, lng, distance_m,
+    verification, status, next_start, next_end, meal, time_is_approx, location_source, maps_url
   from best
   order by status_rank, distance_m, name_ml
   limit greatest(1, least(coalesce(max_results, 30), 100));
@@ -249,3 +249,58 @@ $$;
 
 grant execute on function nearby_spots(double precision, double precision, int, timestamptz, int) to anon, authenticated;
 grant execute on function spot_statuses(uuid[], timestamptz) to anon, authenticated;
+
+-- The Malayalam-calendar page needs the number of places serving on each day,
+-- plus the places themselves when a day is opened. A left join keeps days with
+-- no confirmed place in the grid, so the calendar stays complete.
+create or replace function serving_calendar(p_from date, p_to date)
+returns table (
+  day date,
+  ml_month int,
+  ml_day int,
+  nakshathra text,
+  spot_id uuid,
+  slug text,
+  name_ml text,
+  name_en text,
+  district text,
+  town text,
+  lat double precision,
+  lng double precision,
+  verification verification,
+  location_source text,
+  maps_url text
+)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  with dates as (
+    select generate_series(p_from, p_to, interval '1 day')::date as d
+  )
+  select
+    d.d,
+    c.ml_month,
+    c.ml_day,
+    c.nakshathra,
+    s.id,
+    s.slug,
+    s.name_ml,
+    s.name_en,
+    s.district,
+    s.town,
+    ST_Y(s.location::geometry),
+    ST_X(s.location::geometry),
+    s.verification,
+    s.location_source,
+    s.maps_url
+  from dates d
+  join calendar_days c on c.day = d.d
+  left join spots s
+    on s.is_active
+   and exists (select 1 from _meal_windows(s.id, d.d, d.d))
+  order by d.d, s.name_ml;
+$$;
+
+grant execute on function serving_calendar(date, date) to anon, authenticated;

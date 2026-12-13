@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { districtBySlug } from "@/lib/districts";
 import { getDistrictData } from "@/lib/data";
+import { alternatesForLocale } from "@/lib/seo";
 import { SpotCard } from "@/components/spot-card";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
@@ -20,7 +21,11 @@ export async function generateMetadata({
   const district = districtBySlug(slug);
   if (!district) return {};
   const t = await getTranslations({ locale, namespace: "districts" });
-  return { title: t(`names.${district.slug}`) };
+  return {
+    title: t(`names.${district.slug}`),
+    description: t("subtitle"),
+    alternates: alternatesForLocale(locale, `/district/${district.slug}`),
+  };
 }
 
 export default async function DistrictPage({

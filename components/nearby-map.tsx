@@ -19,6 +19,14 @@ const pinIcon = L.divIcon({
   popupAnchor: [0, -26],
 });
 
+const activePinIcon = L.divIcon({
+  className: "",
+  html: `<div class="map-pin map-pin-active"><span>${leafSvg}</span></div>`,
+  iconSize: [34, 34],
+  iconAnchor: [17, 34],
+  popupAnchor: [0, -30],
+});
+
 function FocusView({ spots, focus }: { spots: SpotCard[]; focus?: { lat: number; lng: number } | null }) {
   const map = useMap();
   useEffect(() => {
@@ -48,11 +56,15 @@ export default function NearbyMap({
   height = 340,
   label,
   focus,
+  selectedId,
+  onSelect,
 }: {
   spots: SpotCard[];
   height?: number | string;
   label: string;
   focus?: { lat: number; lng: number } | null;
+  selectedId?: string | null;
+  onSelect?: (id: string) => void;
 }) {
   const locale = useLocale() as "ml" | "en";
   const t = useTranslations();
@@ -82,7 +94,12 @@ export default function NearbyMap({
         <FocusView spots={pinned} focus={focus} />
         <FitBounds spots={pinned} />
         {pinned.map((spot) => (
-          <Marker key={spot.id} position={[spot.lat as number, spot.lng as number]} icon={pinIcon}>
+          <Marker
+            key={spot.id}
+            position={[spot.lat as number, spot.lng as number]}
+            icon={spot.id === selectedId ? activePinIcon : pinIcon}
+            eventHandlers={onSelect ? { click: () => onSelect(spot.id) } : undefined}
+          >
             <Popup>
               <div className="min-w-36">
                 <Link href={`/spot/${spot.slug}`} className="font-semibold text-brand-900">

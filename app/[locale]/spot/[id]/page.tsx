@@ -14,6 +14,7 @@ import {
   photoUrl,
   spotName,
 } from "@/lib/utils";
+import { absoluteUrl, alternatesForLocale } from "@/lib/seo";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { VerificationBadge } from "@/components/badges";
@@ -37,9 +38,20 @@ export async function generateMetadata({
   const { locale, id } = await params;
   const spot = await getSpotDetail(id, locale as "ml" | "en");
   if (!spot) return {};
+  const description =
+    localized(locale as "ml" | "en", spot.description_ml, spot.description_en).slice(0, 160) ||
+    `${spotName(locale as "ml" | "en", spot)} — ${spot.town ?? ""}, ${spot.district}`;
   return {
     title: spotName(locale as "ml" | "en", spot),
-    description: localized(locale as "ml" | "en", spot.description_ml, spot.description_en).slice(0, 160),
+    description,
+    alternates: alternatesForLocale(locale, `/spot/${spot.slug}`),
+    openGraph: {
+      type: "website",
+      url: absoluteUrl(`/${locale}/spot/${spot.slug}`),
+      title: spotName(locale as "ml" | "en", spot),
+      description,
+      images: ["/img/hero-dawn-2400.webp"],
+    },
   };
 }
 
@@ -61,8 +73,38 @@ export default async function SpotPage({
   const photo = photoUrl(spot.photo_path);
   const district = districtSlug(spot.district);
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Place",
+    name,
+    url: absoluteUrl(`/${locale}/spot/${spot.slug}`),
+    ...(description ? { description } : {}),
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: spot.town ?? undefined,
+      addressRegion: spot.district,
+      addressCountry: "IN",
+      ...(address ? { streetAddress: address } : {}),
+    },
+    ...(spot.lat !== null && spot.lng !== null
+      ? {
+          geo: {
+            "@type": "GeoCoordinates",
+            latitude: spot.lat,
+            longitude: spot.lng,
+          },
+        }
+      : {}),
+    ...(photo ? { image: absoluteUrl(photo) } : {}),
+    ...(spot.phone ? { telephone: spot.phone } : {}),
+  };
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <SiteHeader />
       <main className="container-page py-6 sm:py-8">
         <Link
@@ -75,9 +117,6 @@ export default async function SpotPage({
 
         <header className="mt-3 rounded-[16px] border border-brand-100 bg-paper p-6 sm:p-8">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="badge bg-white text-brand-800 ring-1 ring-brand-200">
-              {t(`spotType.${spot.type}`)}
-            </span>
             <VerificationBadge verification={spot.verification} />
           </div>
 

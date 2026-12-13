@@ -6,7 +6,6 @@ import type {
   ScheduleRow,
   SubmissionKind,
   SubmissionStatus,
-  SpotType,
   Verification,
 } from "./supabase/database.types";
 
@@ -29,7 +28,6 @@ export type AdminSpotRow = {
   slug: string;
   name_ml: string;
   name_en: string | null;
-  type: SpotType;
   district: string;
   town: string | null;
   lat: number | null;
@@ -47,7 +45,6 @@ export type AdminSpotDetail = {
   name_ml: string;
   name_en: string | null;
   name_en_is_auto: boolean;
-  type: SpotType;
   district: string;
   town: string | null;
   lat: number | null;
@@ -56,6 +53,7 @@ export type AdminSpotDetail = {
   address_ml: string | null;
   address_en: string | null;
   phone: string | null;
+  maps_url: string | null;
   description_ml: string | null;
   description_en: string | null;
   photo_path: string | null;
@@ -156,7 +154,7 @@ export async function getAdminSpot(id: string): Promise<AdminSpotDetail | null> 
   const { data: spot, error } = await supabase
     .from("spots")
     .select(
-      "id,slug,name_ml,name_en,name_en_is_auto,type,district,town,location_source,address_ml,address_en,phone,description_ml,description_en,photo_path,verification,is_active,source_note",
+      "id,slug,name_ml,name_en,name_en_is_auto,district,town,location_source,address_ml,address_en,phone,maps_url,description_ml,description_en,photo_path,verification,is_active,source_note",
     )
     .eq("id", id)
     .maybeSingle();

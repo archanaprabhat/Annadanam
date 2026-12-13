@@ -6,7 +6,6 @@ create table spots (
   name_ml text not null,
   name_en text,
   name_en_is_auto boolean not null default false,
-  type spot_type not null default 'temple',
   district text not null,
   town text,
   location geography(Point,4326),
@@ -14,6 +13,7 @@ create table spots (
   address_ml text,
   address_en text,
   phone text,
+  maps_url text,
   description_ml text,
   description_en text,
   photo_path text,
@@ -37,8 +37,6 @@ create table schedules (
   day_of_month int,
   ml_day int,
   nakshathra text,
-  tithi int,
-  paksha text,
   season season_kind,
   start_time time not null,
   end_time time not null,
@@ -50,9 +48,7 @@ create table schedules (
   valid_until date,
   check (nth is null or nth between -1 and 5),
   check (day_of_month is null or day_of_month between 1 and 31),
-  check (ml_day is null or ml_day between 1 and 32),
-  check (tithi is null or tithi between 1 and 15),
-  check (paksha is null or paksha in ('shukla','krishna'))
+  check (ml_day is null or ml_day between 1 and 32)
 );
 
 create index schedules_spot_idx on schedules (spot_id);

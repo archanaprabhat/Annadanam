@@ -104,6 +104,18 @@ export function mapsSearchUrl(spot: Pick<SpotDetail, "name_ml" | "name_en" | "to
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 }
 
+/**
+ * A deliberately simple travel-time estimate. It is not Google's traffic model:
+ * short trips average ~24 km/h on Kerala roads, longer trips pick up speed.
+ * Always present it as an estimate, never as a promise.
+ */
+export function estimateTravelMinutes(distanceMetres: number): number {
+  const km = distanceMetres / 1000;
+  if (!Number.isFinite(km) || km <= 0) return 0;
+  const speed = km <= 5 ? 22 : km <= 15 ? 32 : 42;
+  return Math.max(2, Math.round((km / speed) * 60));
+}
+
 export function photoUrl(path: string | null | undefined): string | null {
   if (!path) return null;
   const env = getSupabaseEnv();

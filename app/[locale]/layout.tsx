@@ -3,13 +3,13 @@ import { notFound } from "next/navigation";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import {
-  Belleza,
   Inter,
   Instrument_Serif,
   Noto_Sans_Malayalam,
   Noto_Serif_Malayalam,
 } from "next/font/google";
 import { routing } from "@/i18n/routing";
+import { SITE_URL } from "@/lib/seo";
 import { ServiceWorkerRegister } from "@/components/service-worker-register";
 import "leaflet/dist/leaflet.css";
 import "../globals.css";
@@ -41,18 +41,6 @@ const instrument = Instrument_Serif({
   display: "swap",
 });
 
-/**
- * Optima is the font the owner chose for English. It is a paid Linotype face,
- * so it cannot be bundled. We ask for it first (macOS/iOS have it) and fall
- * back to Belleza, an open font with the same flared, humanist feel.
- */
-const belleza = Belleza({
-  subsets: ["latin"],
-  weight: "400",
-  variable: "--font-belleza",
-  display: "swap",
-});
-
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
@@ -66,11 +54,13 @@ export async function generateMetadata({
   if (!hasLocale(routing.locales, locale)) return {};
   const t = await getTranslations({ locale, namespace: "meta" });
   return {
+    metadataBase: new URL(SITE_URL),
     title: {
       default: t("title"),
       template: `%s · ${t("title")}`,
     },
     description: t("description"),
+    applicationName: t("title"),
     manifest: "/manifest.webmanifest",
     icons: {
       icon: [
@@ -83,6 +73,15 @@ export async function generateMetadata({
       title: t("title"),
       description: t("description"),
       type: "website",
+      siteName: t("title"),
+      locale: locale === "ml" ? "ml_IN" : "en_IN",
+      images: [{ url: "/img/hero-dawn-2400.webp", width: 2400, height: 1600, alt: t("title") }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: t("title"),
+      description: t("description"),
+      images: ["/img/hero-dawn-2400.webp"],
     },
   };
 }
@@ -108,7 +107,7 @@ export default async function LocaleLayout({
   return (
     <html
       lang={locale}
-      className={`${notoSans.variable} ${notoSerif.variable} ${inter.variable} ${instrument.variable} ${belleza.variable}`}
+      className={`${notoSans.variable} ${notoSerif.variable} ${inter.variable} ${instrument.variable}`}
     >
       <body className="min-h-dvh bg-paper font-sans text-ink">
         <NextIntlClientProvider messages={messages} timeZone="Asia/Kolkata">

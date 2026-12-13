@@ -7,6 +7,7 @@ import type { MealType } from "@/lib/supabase/database.types";
 import type { ScheduleRuleInput } from "@/lib/validation";
 import { DISTRICTS } from "@/lib/districts";
 import { cn } from "@/lib/utils";
+import { extractLatLng } from "@/lib/maps";
 import {
   saveSpotAction,
   setSpotLocationAction,
@@ -74,6 +75,7 @@ export function AdminSpotEditor({ spot }: { spot: AdminSpotDetail }) {
   const [addressMl, setAddressMl] = useState(spot.address_ml ?? "");
   const [addressEn, setAddressEn] = useState(spot.address_en ?? "");
   const [phone, setPhone] = useState(spot.phone ?? "");
+  const [mapsUrl, setMapsUrl] = useState(spot.maps_url ?? "");
   const [descriptionMl, setDescriptionMl] = useState(spot.description_ml ?? "");
   const [descriptionEn, setDescriptionEn] = useState(spot.description_en ?? "");
   const [verification, setVerification] = useState(spot.verification);
@@ -113,12 +115,12 @@ export function AdminSpotEditor({ spot }: { spot: AdminSpotDetail }) {
         name_ml: nameMl,
         name_en: nameEn,
         name_en_is_auto: spot.name_en_is_auto,
-        type: "temple" as const,
         district,
         town,
         address_ml: addressMl,
         address_en: addressEn,
         phone,
+        maps_url: mapsUrl,
         description_ml: descriptionMl,
         description_en: descriptionEn,
         verification,
@@ -181,6 +183,20 @@ export function AdminSpotEditor({ spot }: { spot: AdminSpotDetail }) {
           <label className="block">
             <span className="label">{t("phoneLabel")}</span>
             <input value={phone} onChange={(e) => setPhone(e.target.value)} className="input" />
+          </label>
+          <label className="block sm:col-span-2">
+            <span className="label">{t("mapsUrl")}</span>
+            <input
+              value={mapsUrl}
+              onChange={(e) => {
+                setMapsUrl(e.target.value);
+                const found = extractLatLng(e.target.value);
+                if (found) setPin(found);
+              }}
+              className="input"
+              inputMode="url"
+              placeholder="https://maps.app.goo.gl/…"
+            />
           </label>
           <label className="block sm:col-span-2">
             <span className="label">{t("filterVerification")}</span>

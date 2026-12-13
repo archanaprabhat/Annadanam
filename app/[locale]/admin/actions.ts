@@ -7,7 +7,6 @@ import { requireAdmin } from "@/lib/auth";
 import { createServerSupabase } from "@/lib/supabase/server";
 import type { Json } from "@/lib/supabase/database.types";
 import {
-  SPOT_TYPES,
   eventPayloadSchema,
   scheduleRuleSchema,
   type ScheduleRuleInput,
@@ -20,12 +19,12 @@ const spotUpdateSchema = z.object({
   name_ml: z.string().trim().min(1).max(200),
   name_en: z.string().trim().max(200),
   name_en_is_auto: z.boolean().default(false),
-  type: z.enum(SPOT_TYPES),
   district: z.enum(DISTRICTS.map((d) => d.name) as [string, ...string[]]),
   town: z.string().trim().max(120),
   address_ml: z.string().trim().max(500),
   address_en: z.string().trim().max(500),
   phone: z.string().trim().max(30),
+  maps_url: z.string().trim().max(1000),
   description_ml: z.string().trim().max(2000),
   description_en: z.string().trim().max(2000),
   verification: z.enum(["community_list", "verified"]),
@@ -56,14 +55,13 @@ export async function approveSubmissionAction(id: string): Promise<ActionResult>
   return { ok: true };
 }
 
-export async function rejectSubmissionAction(id: string, note: string): Promise<ActionResult> {
+export async function rejectSubmissionAction(id: string): Promise<ActionResult> {
   await requireAdmin();
-  if (!note.trim()) return fail("note-required");
   const supabase = await createServerSupabase();
   if (!supabase) return fail("not-configured");
   const { error } = await supabase.rpc("reject_submission", {
     submission_id: id,
-    note: note.trim(),
+    note: "",
   });
   if (error) return fail(error.message);
   revalidatePath("/", "layout");
@@ -72,23 +70,17 @@ export async function rejectSubmissionAction(id: string, note: string): Promise<
 
 export async function saveSubmissionPayloadAction(
   id: string,
-  payloadJson: string,
+  payload: Record<string, unknown>,
 ): Promise<ActionResult> {
   await requireAdmin();
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(payloadJson);
-  } catch {
-    return fail("invalid-json");
-  }
-  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-    return fail("invalid-json");
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+    return fail("invalid-payload");
   }
   const supabase = await createServerSupabase();
   if (!supabase) return fail("not-configured");
   const { error } = await supabase
     .from("submissions")
-    .update({ payload: parsed as Json })
+    .update({ payload: payload as Json })
     .eq("id", id)
     .eq("status", "pending");
   if (error) return fail(error.message);
@@ -104,8 +96,6 @@ function scheduleRows(spotId: string, rules: ScheduleRuleInput[]) {
     day_of_month: rule.day_of_month ?? null,
     ml_day: rule.ml_day ?? null,
     nakshathra: rule.nakshathra ?? null,
-    tithi: rule.tithi ?? null,
-    paksha: rule.paksha ?? null,
     season: rule.season ?? null,
     start_time: rule.start_time.length === 5 ? `${rule.start_time}:00` : rule.start_time,
     end_time: rule.end_time.length === 5 ? `${rule.end_time}:00` : rule.end_time,
@@ -137,12 +127,12 @@ export async function saveSpotAction(
       name_ml: data.name_ml,
       name_en: data.name_en || null,
       name_en_is_auto: data.name_en_is_auto,
-      type: data.type,
       district: data.district,
       town: data.town || null,
       address_ml: data.address_ml || null,
       address_en: data.address_en || null,
       phone: data.phone || null,
+      maps_url: data.maps_url || null,
       description_ml: data.description_ml || null,
       description_en: data.description_en || null,
       verification: data.verification,

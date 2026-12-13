@@ -5,12 +5,6 @@
 :root {
   color-scheme: light;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  /* English type. Optima is the owner's choice; it is a paid Linotype font,
-     so we request it first and fall back to the open Belleza face. */
-  --font-en-display: Optima, "Optima LT Std", "URW Classico", var(--font-belleza),
-    var(--font-instrument-serif), Georgia, serif;
-  --font-en-sans: Optima, "Optima LT Std", "URW Classico", Candara, var(--font-inter),
-    var(--font-noto-malayalam), sans-serif;
 }
 
 html {
@@ -22,18 +16,6 @@ body {
   font-size: 16px;
   line-height: 1.55;
   text-rendering: optimizeLegibility;
-}
-
-/* The English interface uses Optima where it exists, and Belleza elsewhere. */
-html[lang="en"] body,
-html[lang="en"] .font-sans {
-  font-family: var(--font-en-sans);
-}
-
-html[lang="en"] .font-display,
-html[lang="en"] .section-title {
-  font-family: var(--font-en-display);
-  font-weight: 400;
 }
 
 ::selection {
@@ -131,6 +113,24 @@ html[lang="en"] .section-title {
 
   .link-underline {
     @apply underline decoration-brand-300 decoration-1 underline-offset-4 transition-colors hover:decoration-brand-700;
+  }
+
+  /* The hero search is one control. Only the whole bar gets a focus tint;
+     the input itself never draws a second square inside the pill. */
+  .search-field input:focus,
+  .search-field input:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+
+  .search-field:focus-within {
+    border-color: theme("colors.brand.300");
+    box-shadow: theme("boxShadow.soft");
+  }
+
+  /* Hover makes the place name clearly heavier without changing its width. */
+  .spot-name {
+    transition: color 180ms var(--ease-out), -webkit-text-stroke-color 180ms var(--ease-out);
   }
 
   .wordmark-mask {
@@ -254,4 +254,23 @@ html[lang="en"] .section-title {
     opacity: 0;
     transform: translate3d(8px, -80px, 0);
   }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .spot-card:hover .spot-name {
+    -webkit-text-stroke: 0.38px currentColor;
+  }
+}
+
+/* Touch screens have no hover, so the little arrow is visible by default. */
+@media (hover: none), (pointer: coarse) {
+  .spot-arrow {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+.map-pin-active {
+  background: #221f1a;
+  box-shadow: 0 0 0 4px rgb(61 90 70 / 0.25), 0 8px 18px rgb(12 36 20 / 0.32);
 }

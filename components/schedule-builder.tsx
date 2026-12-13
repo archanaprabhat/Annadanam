@@ -230,39 +230,6 @@ export function ScheduleBuilder({
                   </label>
                 )}
 
-                {rule.kind === "tithi" && (
-                  <>
-                    <label className="block">
-                      <span className="label">{t("submit.schedule.tithi")}</span>
-                      <input
-                        type="number"
-                        min={1}
-                        max={15}
-                        value={numberValue(rule.tithi)}
-                        onChange={(event) =>
-                          update(index, {
-                            tithi: event.target.value === "" ? undefined : Number(event.target.value),
-                          })
-                        }
-                        className="input"
-                      />
-                    </label>
-                    <label className="block">
-                      <span className="label">{t("submit.schedule.paksha")}</span>
-                      <select
-                        value={rule.paksha ?? "shukla"}
-                        onChange={(event) =>
-                          update(index, { paksha: event.target.value as "shukla" | "krishna" })
-                        }
-                        className="input"
-                      >
-                        <option value="shukla">{t("rule.paksha.shukla")}</option>
-                        <option value="krishna">{t("rule.paksha.krishna")}</option>
-                      </select>
-                    </label>
-                  </>
-                )}
-
                 <label className="block">
                   <span className="label">{t("submit.schedule.start")}</span>
                   <input

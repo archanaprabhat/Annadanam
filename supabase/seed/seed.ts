@@ -24,7 +24,6 @@ import { DISTRICTS } from "../../lib/districts";
 import {
   MEAL_TYPES,
   RULE_KINDS,
-  SPOT_TYPES,
   NAKSHATHRAS,
   SEASONS,
 } from "../../lib/validation";
@@ -85,7 +84,6 @@ const optionalTime = z.preprocess(
 const rowSchema = z.object({
   name_ml: z.string().trim().min(1),
   name_en: z.string().trim().min(1),
-  type: z.enum(SPOT_TYPES),
   district: z.string().trim().min(1),
   town: z.string().trim().min(1),
   rule_kind: z.preprocess(
@@ -100,7 +98,6 @@ const rowSchema = z.object({
     (value) => (typeof value === "string" ? emptyToUndefined(value) : value),
     z.enum(NAKSHATHRAS).optional(),
   ),
-  tithi: optionalInt,
   season: z.preprocess(
     (value) => (typeof value === "string" ? emptyToUndefined(value) : value),
     z.enum(SEASONS).optional(),
@@ -115,6 +112,10 @@ const rowSchema = z.object({
   note_ml: z.string().optional().default(""),
   needs_review: boolish,
   source_note: z.string().optional().default(""),
+  maps_url: z.string().optional().default(""),
+  lat: z.coerce.number().optional(),
+  lng: z.coerce.number().optional(),
+  location_source: z.string().optional().default("town_centroid"),
 });
 
 const eventRowSchema = z.object({
@@ -268,9 +269,9 @@ async function main(): Promise<void> {
           name_ml: spot.name_ml,
           name_en: spot.name_en,
           name_en_is_auto: true,
-          type: spot.type,
           district: spot.district,
           town: spot.town,
+          maps_url: spot.maps_url || null,
           verification: "community_list",
           source_note: notes.join("; ") || null,
           is_active: true,
@@ -286,6 +287,18 @@ async function main(): Promise<void> {
     }
     spotsWritten += 1;
     spotIds.set(`${spot.name_ml}|${spot.town}`, savedSpot.id);
+
+    if (Number.isFinite(spot.lat) && Number.isFinite(spot.lng)) {
+      const { error: pinError } = await supabase.rpc("seed_spot_location", {
+        p_spot_id: savedSpot.id,
+        p_lat: spot.lat as number,
+        p_lng: spot.lng as number,
+        p_source: spot.location_source || "town_centroid",
+      });
+      if (pinError) {
+        console.error(`pin failed for ${spot.name_en}: ${pinError.message}`);
+      }
+    }
 
     // The CSV owns the rules for its spots, so replace them to stay idempotent.
     const { error: deleteError } = await supabase
@@ -310,8 +323,6 @@ async function main(): Promise<void> {
         day_of_month: rule.day_of_month ?? null,
         ml_day: rule.ml_day ?? null,
         nakshathra: rule.nakshathra ?? null,
-        tithi: rule.tithi ?? null,
-        paksha: null,
         season: rule.season ?? null,
         start_time: isoTime(rule.start_time),
         end_time: isoTime(rule.end_time),

@@ -7,13 +7,13 @@ returns table (
   slug text,
   name_ml text,
   name_en text,
-  type spot_type,
   district text,
   town text,
   lat double precision,
   lng double precision,
   verification verification,
   photo_path text,
+  maps_url text,
   location_source text
 )
 language sql
@@ -22,9 +22,9 @@ security definer
 set search_path = public
 as $$
   select
-    s.id, s.slug, s.name_ml, s.name_en, s.type, s.district, s.town,
+    s.id, s.slug, s.name_ml, s.name_en, s.district, s.town,
     ST_Y(s.location::geometry), ST_X(s.location::geometry),
-    s.verification, s.photo_path, s.location_source
+    s.verification, s.photo_path, s.maps_url, s.location_source
   from spots s
   where s.is_active
     and (p_district is null or s.district = p_district)

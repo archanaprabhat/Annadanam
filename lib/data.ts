@@ -4,11 +4,13 @@ import { DISTRICTS } from "./districts";
 import type { AppLocale } from "@/i18n/routing";
 import { createServerSupabase } from "./supabase/server";
 import {
+  fallbackCalendar,
   fallbackNearby,
   fallbackSpecialEvents,
   fallbackSpotDetail,
   fallbackSpots,
   fallbackStatuses,
+  type LocalCalendarEntry,
 } from "./fallback";
 import type { Database, EventRow, ScheduleRow } from "./supabase/database.types";
 import type { PublicSpotRow, SpecialEvent, SpotCard, SpotDetail, StatusInfo } from "./types";
@@ -159,7 +161,7 @@ export async function getSpotDetail(
   const { data: spot, error } = await supabase
     .from("spots")
     .select(
-      "id,slug,name_ml,name_en,type,district,town,address_ml,address_en,phone,description_ml,description_en,photo_path,verification,verified_at,source_note,is_active",
+      "id,slug,name_ml,name_en,district,town,address_ml,address_en,phone,maps_url,description_ml,description_en,photo_path,verification,verified_at,source_note,is_active",
     )
     .eq("id", card.id)
     .eq("is_active", true)
@@ -184,6 +186,7 @@ export async function getSpotDetail(
     address_ml: spot.address_ml,
     address_en: spot.address_en,
     phone: spot.phone,
+    maps_url: spot.maps_url,
     description_ml: spot.description_ml,
     description_en: spot.description_en,
     source_note: spot.source_note,
@@ -208,3 +211,58 @@ export async function getDistrictData(slug: string): Promise<{
 }
 
 export type { Database };
+
+export type CalendarDay = {
+  day: string;
+  ml_month: number;
+  ml_day: number;
+  nakshathra: string;
+  spots: SpotCard[];
+};
+
+/**
+ * Days in a range with the places that serve food on each day.
+ * Falls back to the bundled Kannur dataset when Supabase is not configured.
+ */
+export async function getServingCalendar(from: string, to: string): Promise<CalendarDay[]> {
+  const supabase = await getClient();
+  if (!supabase) return fallbackCalendar(from, to);
+
+  const { data, error } = await supabase.rpc("serving_calendar", {
+    p_from: from,
+    p_to: to,
+  });
+  if (error) {
+    console.error("serving_calendar failed", error.message);
+    return [];
+  }
+
+  const byDay = new Map<string, CalendarDay>();
+  for (const row of data ?? []) {
+    const entry = byDay.get(row.day) ?? {
+      day: row.day,
+      ml_month: row.ml_month,
+      ml_day: row.ml_day,
+      nakshathra: row.nakshathra,
+      spots: [],
+    };
+    // Days with no serving place still come back, with an empty spot id.
+    if (row.spot_id && row.slug && row.name_ml && row.district) {
+      entry.spots.push({
+        id: row.spot_id,
+        slug: row.slug,
+        name_ml: row.name_ml,
+        name_en: row.name_en,
+        district: row.district,
+        town: row.town,
+        lat: row.lat,
+        lng: row.lng,
+        verification: row.verification ?? "community_list",
+        location_source: row.location_source,
+        maps_url: row.maps_url,
+      });
+    }
+    byDay.set(row.day, entry);
+  }
+  return [...byDay.values()].sort((a, b) => a.day.localeCompare(b.day));
+}

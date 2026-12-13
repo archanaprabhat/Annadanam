@@ -115,7 +115,6 @@ export default async function AdminSpotsPage({
                   </div>
                   <p className="mt-0.5 text-xs text-mute">
                     {[
-                      t(`spotType.${spot.type}` as never),
                       spot.town,
                       spot.district,
                       formatDate(spot.updated_at, locale as "ml" | "en"),

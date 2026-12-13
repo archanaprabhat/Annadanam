@@ -53,6 +53,11 @@ export async function SiteFooter() {
               </Link>
             </li>
             <li>
+              <Link href="/calendar" className="text-[13.5px] text-mute transition-colors hover:text-ink">
+                {nav("calendar")}
+              </Link>
+            </li>
+            <li>
               <Link href="/#week" className="text-[13.5px] text-mute transition-colors hover:text-ink">
                 {t("browseWeek")}
               </Link>

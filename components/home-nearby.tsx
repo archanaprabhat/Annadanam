@@ -1,13 +1,19 @@
 "use client";
 
 import Image from "next/image";
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { SpotCard } from "@/lib/types";
 import { districtSlug } from "@/lib/districts";
 import { cn, spotName } from "@/lib/utils";
 import { SpotCard as SpotCardView } from "./spot-card";
-import { LocateIcon, SearchIcon } from "./icons";
+import { LocateIcon, MapIcon, SearchIcon } from "./icons";
+
+const NearbyMap = dynamic(() => import("./nearby-map"), {
+  ssr: false,
+  loading: () => <div className="h-[280px] rounded-[12px] bg-brand-50 lg:h-[520px]" />,
+});
 
 type SavedResults = {
   spots: SpotCard[];
@@ -33,6 +39,15 @@ function HighlightedTitle({ title, locale }: { title: string; locale: "ml" | "en
   );
 }
 
+function Spinner() {
+  return (
+    <span
+      aria-hidden
+      className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent"
+    />
+  );
+}
+
 export function HomeNearby({ cards }: { cards: SpotCard[] }) {
   const locale = useLocale() as "ml" | "en";
   const t = useTranslations();
@@ -46,6 +61,15 @@ export function HomeNearby({ cards }: { cards: SpotCard[] }) {
   const [offline, setOffline] = useState(false);
   const [openNow, setOpenNow] = useState(false);
   const [query, setQuery] = useState("");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  const scrollToResults = useCallback(() => {
+    // The section already exists, so this works before React paints the rows.
+    const target = document.getElementById("nearby");
+    if (!target) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  }, []);
 
   const loadSaved = useCallback(() => {
     try {
@@ -94,6 +118,7 @@ export function HomeNearby({ cards }: { cards: SpotCard[] }) {
         const data = (await response.json()) as { spots: SpotCard[] };
         setNearby(data.spots);
         setPosition({ lat, lng });
+        setSelectedId(null);
         try {
           window.localStorage.setItem(
             STORAGE_KEY,
@@ -119,9 +144,10 @@ export function HomeNearby({ cards }: { cards: SpotCard[] }) {
         }
       } finally {
         setLoading(false);
+        requestAnimationFrame(scrollToResults);
       }
     },
-    [loadSaved],
+    [loadSaved, scrollToResults],
   );
 
   const findNearMe = useCallback(() => {
@@ -129,6 +155,7 @@ export function HomeNearby({ cards }: { cards: SpotCard[] }) {
     setError(false);
     if (!("geolocation" in navigator)) {
       setDenied(true);
+      scrollToResults();
       return;
     }
     setLoading(true);
@@ -139,16 +166,18 @@ export function HomeNearby({ cards }: { cards: SpotCard[] }) {
       () => {
         setLoading(false);
         setDenied(true);
+        requestAnimationFrame(scrollToResults);
       },
       { enableHighAccuracy: false, timeout: 10_000, maximumAge: 300_000 },
     );
-  }, [fetchNearby, radius]);
+  }, [fetchNearby, radius, scrollToResults]);
 
   const resetToDistrict = useCallback(() => {
     setNearby(null);
     setPosition(null);
     setOpenNow(false);
     setQuery("");
+    setSelectedId(null);
   }, []);
 
   const districtCards = useMemo(
@@ -173,7 +202,13 @@ export function HomeNearby({ cards }: { cards: SpotCard[] }) {
     );
   }, [visible, normalizedQuery]);
 
-  const filtered = useMemo(
+  const filtered = useMemo(() => {
+    const byStatus = openNow ? searched.filter((spot) => spot.status === "open_now") : searched;
+    if (!selectedId) return byStatus;
+    return byStatus.filter((spot) => spot.id === selectedId);
+  }, [searched, openNow, selectedId]);
+
+  const mapSpots = useMemo(
     () => (openNow ? searched.filter((spot) => spot.status === "open_now") : searched),
     [searched, openNow],
   );
@@ -214,21 +249,21 @@ export function HomeNearby({ cards }: { cards: SpotCard[] }) {
               role="search"
               onSubmit={(event) => {
                 event.preventDefault();
-                document.getElementById("nearby")?.scrollIntoView({
-                  behavior: "smooth",
-                  block: "start",
-                });
+                scrollToResults();
               }}
-              className="mt-8 flex w-full max-w-xl items-center gap-1.5 rounded-full border border-line bg-surface/95 p-1.5 shadow-soft backdrop-blur"
+              className="search-field mt-8 flex w-full max-w-xl items-center gap-1.5 rounded-full border border-line bg-surface/95 p-1.5 shadow-soft backdrop-blur"
             >
               <SearchIcon className="ml-2.5 h-4 w-4 shrink-0 text-mute" />
               <input
                 type="search"
                 value={query}
-                onChange={(event) => setQuery(event.target.value)}
+                onChange={(event) => {
+                  setQuery(event.target.value);
+                  setSelectedId(null);
+                }}
                 placeholder={t("hero.searchPlaceholder")}
                 aria-label={t("hero.searchPlaceholder")}
-                className="min-h-10 min-w-0 flex-1 bg-transparent px-1.5 text-sm text-ink outline-none placeholder:text-mute [&::-webkit-search-cancel-button]:hidden"
+                className="min-h-10 min-w-0 flex-1 appearance-none bg-transparent px-1.5 text-sm text-ink outline-none focus:outline-none focus-visible:outline-none placeholder:text-mute [&::-webkit-search-cancel-button]:hidden"
               />
               <button
                 type="submit"
@@ -241,12 +276,10 @@ export function HomeNearby({ cards }: { cards: SpotCard[] }) {
                 onClick={findNearMe}
                 disabled={loading}
                 aria-label={loading ? t("hero.locating") : t("hero.useLocation")}
-                className="btn-primary min-h-10 shrink-0 gap-1.5 px-4 text-[13px]"
+                className="btn-primary min-h-10 w-[8.5rem] shrink-0 gap-1.5 px-3 text-[13px]"
               >
-                <LocateIcon className="h-4 w-4" />
-                <span className="hidden sm:inline">
-                  {loading ? t("hero.locating") : t("hero.useLocation")}
-                </span>
+                {loading ? <Spinner /> : <LocateIcon className="h-4 w-4" />}
+                <span>{loading ? t("hero.locatingShort") : t("hero.useLocation")}</span>
               </button>
             </form>
 
@@ -274,13 +307,25 @@ export function HomeNearby({ cards }: { cards: SpotCard[] }) {
           <div>
             <h2 className="section-title">{t("nearby.title")}</h2>
             <p className="section-subtitle mx-auto sm:mx-0" aria-live="polite">
-              {nearby || normalizedQuery
+              {selectedId
                 ? t("nearby.resultsCount", { count: filtered.length })
-                : t("nearby.districtIntro", { district: districtLabel })}
+                : nearby || normalizedQuery
+                  ? t("nearby.resultsCount", { count: filtered.length })
+                  : t("nearby.districtIntro", { district: districtLabel })}
             </p>
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-3 sm:justify-end">
+            {selectedId && (
+              <button
+                type="button"
+                onClick={() => setSelectedId(null)}
+                className="btn-secondary min-h-9 px-3 text-xs"
+              >
+                <MapIcon className="h-4 w-4" />
+                {t("nearby.resetMap")}
+              </button>
+            )}
             {normalizedQuery && (
               <button
                 type="button"
@@ -304,7 +349,7 @@ export function HomeNearby({ cards }: { cards: SpotCard[] }) {
               onClick={() => setOpenNow((value) => !value)}
               aria-pressed={openNow}
               className={cn(
-                "chip",
+                "chip min-h-9",
                 openNow
                   ? "border-brand-800 bg-brand-800 text-white"
                   : "border-line bg-surface text-mute hover:border-brand-300 hover:text-ink",
@@ -325,87 +370,113 @@ export function HomeNearby({ cards }: { cards: SpotCard[] }) {
           </p>
         )}
 
-        {filtered.length > 0 ? (
-          <div className="mt-8 grid gap-4 sm:grid-cols-2">
-            {filtered.map((spot) => (
-              <SpotCardView key={spot.id} spot={spot} />
-            ))}
-          </div>
-        ) : (
-          <div className="card mt-8 p-8 text-center sm:p-12">
-            <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-brand-100 text-brand-800">
-              <SearchIcon className="h-7 w-7" />
-            </span>
-
-            {normalizedQuery ? (
-              <>
-                <h3 className="mt-4 font-display text-2xl font-normal text-ink">
-                  {t("nearby.noSearchTitle", { query: query.trim() })}
-                </h3>
-                <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-mute">
-                  {t("nearby.noSearchBody")}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setQuery("")}
-                  className="btn-primary mt-5"
-                >
-                  {t("nearby.clearSearch")}
-                </button>
-              </>
+        <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+          <div className="order-1 min-w-0 lg:order-1">
+            {filtered.length > 0 ? (
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+                {filtered.map((spot) => (
+                  <SpotCardView
+                    key={spot.id}
+                    spot={spot}
+                    active={spot.id === selectedId}
+                    onSelect={setSelectedId}
+                  />
+                ))}
+              </div>
             ) : (
-              <>
-                <h3 className="mt-4 font-display text-2xl font-normal text-ink">
-                  {t("nearby.emptyTitle")}
-                </h3>
-                <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-mute">
-                  {nearby ? t("nearby.outsideRadius") : t("nearby.emptyBody")}
-                </p>
-                <div className="mt-5 flex flex-col items-center justify-center gap-2 sm:flex-row">
-                  {nearby && (
-                    <button type="button" onClick={resetToDistrict} className="btn-primary">
-                      {t("nearby.useDistrict", { district: districtLabel })}
-                    </button>
-                  )}
-                  {openNow && (
+              <div className="card p-8 text-center sm:p-12">
+                <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-brand-100 text-brand-800">
+                  <SearchIcon className="h-7 w-7" />
+                </span>
+
+                {normalizedQuery ? (
+                  <>
+                    <h3 className="mt-4 font-display text-2xl font-normal text-ink">
+                      {t("nearby.noSearchTitle", { query: query.trim() })}
+                    </h3>
+                    <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-mute">
+                      {t("nearby.noSearchBody")}
+                    </p>
                     <button
                       type="button"
-                      onClick={() => setOpenNow(false)}
-                      className="btn-secondary"
+                      onClick={() => setQuery("")}
+                      className="btn-primary mt-5"
                     >
-                      {t("nearby.clearFilters")}
+                      {t("nearby.clearSearch")}
                     </button>
-                  )}
-                  <label className="text-sm text-mute" htmlFor="radius">
-                    {t("nearby.radius")}
-                  </label>
-                  <select
-                    id="radius"
-                    value={radius}
-                    onChange={(event) => setRadius(Number(event.target.value))}
-                    className="input min-h-11 w-auto py-1.5"
-                  >
-                    <option value={10_000}>{t("nearby.radius10")}</option>
-                    <option value={25_000}>{t("nearby.radius25")}</option>
-                    <option value={50_000}>{t("nearby.radius50")}</option>
-                  </select>
-                  {position && (
-                    <button
-                      type="button"
-                      onClick={() => void fetchNearby(position.lat, position.lng, radius)}
-                      className="btn-secondary"
-                    >
-                      {t("nearby.searchAgain")}
-                    </button>
-                  )}
-                </div>
-                {!nearby && (
-                  <p className="mt-5 text-xs text-mute">{t("nearby.shareLocation")}</p>
+                  </>
+                ) : (
+                  <>
+                    <h3 className="mt-4 font-display text-2xl font-normal text-ink">
+                      {t("nearby.emptyTitle")}
+                    </h3>
+                    <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-mute">
+                      {nearby ? t("nearby.outsideRadius") : t("nearby.emptyBody")}
+                    </p>
+                    <div className="mt-5 flex flex-col items-center justify-center gap-2 sm:flex-row">
+                      {nearby && (
+                        <button type="button" onClick={resetToDistrict} className="btn-primary">
+                          {t("nearby.useDistrict", { district: districtLabel })}
+                        </button>
+                      )}
+                      {openNow && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setOpenNow(false);
+                            setSelectedId(null);
+                          }}
+                          className="btn-secondary"
+                        >
+                          {t("nearby.clearFilters")}
+                        </button>
+                      )}
+                      <label className="text-sm text-mute" htmlFor="radius">
+                        {t("nearby.radius")}
+                      </label>
+                      <select
+                        id="radius"
+                        value={radius}
+                        onChange={(event) => setRadius(Number(event.target.value))}
+                        className="input min-h-11 w-auto py-1.5"
+                      >
+                        <option value={10_000}>{t("nearby.radius10")}</option>
+                        <option value={25_000}>{t("nearby.radius25")}</option>
+                        <option value={50_000}>{t("nearby.radius50")}</option>
+                      </select>
+                      {position && (
+                        <button
+                          type="button"
+                          onClick={() => void fetchNearby(position.lat, position.lng, radius)}
+                          className="btn-secondary"
+                        >
+                          {t("nearby.searchAgain")}
+                        </button>
+                      )}
+                    </div>
+                    {!nearby && (
+                      <p className="mt-5 text-xs text-mute">{t("nearby.shareLocation")}</p>
+                    )}
+                  </>
                 )}
-              </>
+              </div>
             )}
           </div>
-        )}
+
+          {mapSpots.length > 0 && (
+            <aside className="order-2 lg:order-2 lg:sticky lg:top-24">
+              <NearbyMap
+                spots={mapSpots}
+                label={t("nearby.mapLabel")}
+                height="min(520px, 70vh)"
+                focus={position}
+                selectedId={selectedId}
+                onSelect={(id) => setSelectedId((current) => (current === id ? null : id))}
+              />
+              <p className="mt-2 text-center text-xs text-mute">{t("nearby.mapHint")}</p>
+            </aside>
+          )}
+        </div>
       </section>
     </>
   );

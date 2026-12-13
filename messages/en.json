@@ -16,7 +16,8 @@
     "switchToEnglish": "EN",
     "switchToMalayalam": "മലയാളം",
     "login": "Sign in",
-    "logout": "Sign out"
+    "logout": "Sign out",
+    "calendar": "Malayalam calendar"
   },
   "hero": {
     "title": "Where is annadanam today?",
@@ -33,7 +34,8 @@
     "mapLabel": "Map of temples serving annadanam",
     "searchPlaceholder": "Search a temple or town",
     "search": "Search",
-    "useLocation": "Near me"
+    "useLocation": "Near me",
+    "locatingShort": "Locating…"
   },
   "nearby": {
     "title": "Temples near you",
@@ -42,7 +44,6 @@
     "filters": "Filters",
     "openNow": "Open now",
     "mealType": "Meal type",
-    "spotType": "Spot type",
     "all": "All",
     "radius": "Search radius",
     "radius10": "10 km",
@@ -64,12 +65,15 @@
     "clearFilters": "Clear filters",
     "mapLabel": "Map of free food places",
     "showingDistrict": "Showing {district}",
-    "useDistrict": "Show {district}",
+    "useDistrict": "Show all in {district}",
     "searchAgain": "Search this area again",
     "noSearchTitle": "No match for “{query}”",
     "noSearchBody": "Try another spelling or a town name, or clear the search.",
     "clearSearch": "Clear search",
-    "outsideRadius": "No places inside your search radius. Show all of Kannur instead."
+    "outsideRadius": "No places inside your search radius. Show all of Kannur instead.",
+    "travelTime": "{minutes} min",
+    "resetMap": "Show all",
+    "mapHint": "Tap a pin to show only that place."
   },
   "status": {
     "open_now": "Open now",
@@ -83,16 +87,6 @@
     "dinner": "Dinner",
     "snack": "Snack",
     "kanji": "Kanji",
-    "other": "Other"
-  },
-  "spotType": {
-    "temple": "Temple",
-    "church": "Church",
-    "mosque": "Mosque",
-    "gurudwara": "Gurudwara",
-    "ashram": "Ashram",
-    "ngo": "NGO",
-    "community_kitchen": "Community kitchen",
     "other": "Other"
   },
   "verification": {
@@ -202,7 +196,6 @@
     "monthly_nth_weekday": "The {nth} {weekday} of every month",
     "malayalam_date": "Malayalam month day {day}",
     "nakshathra": "Every {star} star day",
-    "tithi": "{paksha} {tithi}",
     "seasonSuffix": " during {season}",
     "timeRange": "{start} to {end}",
     "approximate": "around {time}",
@@ -228,30 +221,6 @@
       "4": "fourth",
       "5": "fifth",
       "-1": "last"
-    },
-    "paksha": {
-      "shukla": "Shukla Paksha",
-      "krishna": "Krishna Paksha"
-    },
-    "tithiNames": {
-      "1": "Pratipada",
-      "2": "Dwitiya",
-      "3": "Tritiya",
-      "4": "Chaturthi",
-      "5": "Panchami",
-      "6": "Shashti",
-      "7": "Saptami",
-      "8": "Ashtami",
-      "9": "Navami",
-      "10": "Dashami",
-      "11": "Ekadashi",
-      "12": "Dwadashi",
-      "13": "Trayodashi",
-      "14": "Chaturdashi",
-      "15": "Purnima"
-    },
-    "krishnaTithiNames": {
-      "15": "Amavasya"
     },
     "season": {
       "karkidakam": "Karkidakam",
@@ -307,7 +276,6 @@
       "nameMl": "Name in Malayalam",
       "nameEn": "Name in English",
       "nameEnHint": "Optional. We may transliterate it if you leave it empty.",
-      "type": "Place type",
       "district": "District",
       "town": "Town or village",
       "addressMl": "Address in Malayalam",
@@ -317,7 +285,9 @@
       "descriptionMl": "Description in Malayalam",
       "descriptionEn": "Description in English",
       "reviewNote": "Note to the reviewer",
-      "reviewNoteHint": "Anything we should know, such as a source for the timing."
+      "reviewNoteHint": "Anything we should know, such as a source for the timing.",
+      "mapsUrl": "Google Maps link",
+      "mapsUrlHint": "Paste the share link from Google Maps and we will read the pin. You can also tap the map below."
     },
     "map": {
       "label": "Tap the map to place a pin",
@@ -341,8 +311,6 @@
       "mlDay": "Malayalam month day",
       "mlDayHint": "1 is Sankramam, the first day of a Malayalam month.",
       "star": "Star (nakshathra)",
-      "tithi": "Tithi",
-      "paksha": "Paksha",
       "season": "Season only",
       "noSeason": "All year",
       "start": "Starts",
@@ -358,8 +326,7 @@
         "monthly_date": "On a date each month",
         "monthly_nth_weekday": "On the first, second… weekday each month",
         "malayalam_date": "On a Malayalam month date",
-        "nakshathra": "On a star day",
-        "tithi": "On a tithi day"
+        "nakshathra": "On a star day"
       }
     },
     "photo": {
@@ -380,7 +347,6 @@
     "validation": {
       "nameMl": "Please enter the Malayalam name.",
       "district": "Please choose a district.",
-      "type": "Please choose a place type.",
       "start": "Please enter a start time.",
       "end": "Please enter an end time.",
       "ruleDetail": "Please fill in the detail this repeat rule needs.",
@@ -486,7 +452,7 @@
       "closure": "No meal during this time (closure)",
       "note": "Note"
     },
-    "notAuthorized": "Not found.",
+    "notAuthorized": "You are not authorised to view this page.",
     "signedInAs": "Signed in as {email}",
     "signOut": "Sign out",
     "backToQueue": "Back to queue",
@@ -515,7 +481,17 @@
     "descriptionMl": "Description in Malayalam",
     "descriptionEn": "Description in English",
     "visible": "Visible to the public",
-    "hiddenLabel": "Hidden from the public"
+    "hiddenLabel": "Hidden from the public",
+    "mapsUrl": "Google Maps link",
+    "rejectNoReason": "No reason is needed. The submission is only marked as rejected.",
+    "eventTitleMl": "Event title (Malayalam)",
+    "eventTitleEn": "Event title (English)",
+    "eventStarts": "Starts",
+    "eventEnds": "Ends",
+    "dailyStart": "Food starts each day",
+    "dailyEnd": "Food ends each day",
+    "mealLabel": "Meal",
+    "eventClosure": "This date is a closure (no food)"
   },
   "common": {
     "loading": "Loading…",
@@ -544,5 +520,55 @@
     "title": "You are offline",
     "body": "Showing the last results saved on this phone.",
     "home": "Go to the homepage"
+  },
+  "calendar": {
+    "title": "Malayalam calendar",
+    "subtitle": "See how many places serve food on each day.",
+    "kicker": "Kerala calendar",
+    "months": {
+      "1": "Chingam",
+      "2": "Kanni",
+      "3": "Thulam",
+      "4": "Vrischikam",
+      "5": "Dhanu",
+      "6": "Makaram",
+      "7": "Kumbham",
+      "8": "Meenam",
+      "9": "Medam",
+      "10": "Edavam",
+      "11": "Mithunam",
+      "12": "Karkidakam"
+    },
+    "weekdays": {
+      "0": "Sun",
+      "1": "Mon",
+      "2": "Tue",
+      "3": "Wed",
+      "4": "Thu",
+      "5": "Fri",
+      "6": "Sat"
+    },
+    "serving": "{count, plural, =0 {No places} one {# place} other {# places}}",
+    "prev": "Previous month",
+    "next": "Next month",
+    "today": "Today",
+    "selected": "Places serving on {date}",
+    "noPlaces": "No place in the list serves food on this day.",
+    "backHome": "Back to the map",
+    "note": "Counts come from the timings we have confirmed. Call before you travel.",
+    "nakshathra": "Star: {star}",
+    "pickDay": "Choose a day above to see the places that serve food on that day.",
+    "open": "Open the calendar"
+  },
+  "notAuthorized": {
+    "title": "Not authorised",
+    "body": "This page is for the Annadanam admin team. If you think this is a mistake, sign in with the Google account that manages the map.",
+    "home": "Back to the map"
+  },
+  "notFound": {
+    "title": "This page was not found",
+    "body": "The place may have moved, or the link may be incomplete. The full list is on the home page.",
+    "home": "Back to the map",
+    "calendar": "Open the calendar"
   }
 }

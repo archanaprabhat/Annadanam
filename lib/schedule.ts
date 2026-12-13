@@ -16,17 +16,6 @@ function weekdayLabel(day: number | undefined, t: Translator): string {
   return t(`rule.days.${day}`);
 }
 
-function tithiLabel(
-  rule: Pick<ScheduleRow, "tithi" | "paksha">,
-  t: Translator,
-): string {
-  if (!rule.tithi) return "";
-  if (rule.paksha === "krishna" && rule.tithi === 15) {
-    return t("rule.krishnaTithiNames.15");
-  }
-  return t(`rule.tithiNames.${rule.tithi}`);
-}
-
 /** Turn a stored rule into plain language, e.g. "Every Sunday, around 12:00 PM". */
 export function describeRule(
   rule: ScheduleRow,
@@ -63,14 +52,6 @@ export function describeRule(
     case "nakshathra":
       if (rule.nakshathra) {
         when = t("rule.nakshathra", { star: t(`rule.stars.${rule.nakshathra}`) });
-      }
-      break;
-    case "tithi":
-      if (rule.tithi) {
-        when = t("rule.tithi", {
-          paksha: t(`rule.paksha.${rule.paksha ?? "shukla"}`),
-          tithi: tithiLabel(rule, t),
-        });
       }
       break;
   }
@@ -122,8 +103,6 @@ export function scheduleRowToRule(row: ScheduleRow): ScheduleRuleInput {
     day_of_month: row.day_of_month ?? undefined,
     ml_day: row.ml_day ?? undefined,
     nakshathra: (row.nakshathra as ScheduleRuleInput["nakshathra"]) ?? undefined,
-    tithi: row.tithi ?? undefined,
-    paksha: (row.paksha as "shukla" | "krishna" | null) ?? undefined,
     season: row.season ?? undefined,
     start_time: row.start_time.slice(0, 5),
     end_time: row.end_time.slice(0, 5),

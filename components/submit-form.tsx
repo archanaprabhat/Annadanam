@@ -9,6 +9,7 @@ import { submissionSchema, type ScheduleRuleInput } from "@/lib/validation";
 import { compressPhoto, type CompressedPhoto } from "@/lib/image";
 import { scheduleRowToRule } from "@/lib/schedule";
 import { cn, spotName } from "@/lib/utils";
+import { extractLatLng } from "@/lib/maps";
 import type { SpotDetail } from "@/lib/types";
 import { submitFormAction, type SubmitState } from "@/app/[locale]/submit/actions";
 import { MapPicker } from "./map-picker";
@@ -35,6 +36,7 @@ export function SubmitForm({
   const [addressMl, setAddressMl] = useState(spot?.address_ml ?? "");
   const [addressEn, setAddressEn] = useState(spot?.address_en ?? "");
   const [phone, setPhone] = useState(spot?.phone ?? "");
+  const [mapsUrl, setMapsUrl] = useState(spot?.maps_url ?? "");
   const [descriptionMl, setDescriptionMl] = useState(spot?.description_ml ?? "");
   const [descriptionEn, setDescriptionEn] = useState(spot?.description_en ?? "");
   const [reviewNote, setReviewNote] = useState("");
@@ -82,13 +84,13 @@ export function SubmitForm({
     const base = {
       name_ml: nameMl,
       name_en: nameEn || undefined,
-      type: "temple" as const,
       district,
       town: town || undefined,
       location,
       address_ml: addressMl || undefined,
       address_en: addressEn || undefined,
       phone: phone || undefined,
+      maps_url: mapsUrl.trim() || undefined,
       description_ml: descriptionMl || undefined,
       description_en: descriptionEn || undefined,
     };
@@ -119,7 +121,6 @@ export function SubmitForm({
       const path = issue?.path.join(".") ?? "";
       if (path.includes("name_ml")) setFieldError(t("submit.validation.nameMl"));
       else if (path.includes("district")) setFieldError(t("submit.validation.district"));
-      else if (path.includes("type")) setFieldError(t("submit.validation.type"));
       else if (path.includes("schedules")) setFieldError(t("submit.validation.ruleDetail"));
       else setFieldError(t("submit.validation.ruleDetail"));
       return;
@@ -231,6 +232,25 @@ export function SubmitForm({
       <section className="card p-4">
         <h2 className="font-display text-lg font-semibold text-ink">{t("submit.sections.location")}</h2>
         <div className="mt-3">
+          <label className="mb-3 block">
+            <span className="label">{t("submit.fields.mapsUrl")}</span>
+            <input
+              value={mapsUrl}
+              onChange={(event) => {
+                const value = event.target.value;
+                setMapsUrl(value);
+                const found = extractLatLng(value);
+                if (found) setLocation(found);
+              }}
+              className="input"
+              inputMode="url"
+              placeholder="https://maps.app.goo.gl/…"
+              maxLength={1000}
+            />
+            <span className="mt-1 block text-xs text-mute">
+              {t("submit.fields.mapsUrlHint")}
+            </span>
+          </label>
           <MapPicker value={location} onChange={setLocation} />
           <label className="mt-3 block">
             <span className="label">{t("submit.fields.addressMl")}</span>

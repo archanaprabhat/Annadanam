@@ -10,15 +10,6 @@ export type Json =
   | { [key: string]: Json | undefined }
   | Json[];
 
-export type SpotType =
-  | "temple"
-  | "church"
-  | "mosque"
-  | "gurudwara"
-  | "ashram"
-  | "ngo"
-  | "community_kitchen"
-  | "other";
 export type MealType = "breakfast" | "lunch" | "dinner" | "snack" | "kanji" | "other";
 export type Verification = "community_list" | "verified";
 export type RuleKind =
@@ -27,8 +18,7 @@ export type RuleKind =
   | "monthly_date"
   | "monthly_nth_weekday"
   | "malayalam_date"
-  | "nakshathra"
-  | "tithi";
+  | "nakshathra";
 export type SeasonKind = "karkidakam" | "mandalakalam" | "navaratri";
 export type SubmissionKind = "new_spot" | "edit_spot" | "new_event";
 export type SubmissionStatus = "pending" | "approved" | "rejected";
@@ -39,7 +29,6 @@ export type SpotRow = {
   name_ml: string;
   name_en: string | null;
   name_en_is_auto: boolean;
-  type: SpotType;
   district: string;
   town: string | null;
   location: unknown;
@@ -47,6 +36,7 @@ export type SpotRow = {
   address_ml: string | null;
   address_en: string | null;
   phone: string | null;
+  maps_url: string | null;
   description_ml: string | null;
   description_en: string | null;
   photo_path: string | null;
@@ -67,8 +57,6 @@ export type ScheduleRow = {
   day_of_month: number | null;
   ml_day: number | null;
   nakshathra: string | null;
-  tithi: number | null;
-  paksha: string | null;
   season: SeasonKind | null;
   start_time: string;
   end_time: string;
@@ -126,7 +114,6 @@ export type NearbySpotRow = {
   slug: string;
   name_ml: string;
   name_en: string | null;
-  type: SpotType;
   district: string;
   town: string | null;
   lat: number;
@@ -139,6 +126,7 @@ export type NearbySpotRow = {
   meal: MealType;
   time_is_approx: boolean;
   location_source: string | null;
+  maps_url: string | null;
 };
 
 export type SpotStatusRow = {
@@ -223,13 +211,13 @@ export type Database = {
           slug: string;
           name_ml: string;
           name_en: string | null;
-          type: SpotType;
           district: string;
           town: string | null;
           lat: number | null;
           lng: number | null;
           verification: Verification;
           photo_path: string | null;
+          maps_url: string | null;
           location_source: string | null;
         }[];
       };
@@ -249,7 +237,6 @@ export type Database = {
           slug: string;
           name_ml: string;
           name_en: string | null;
-          type: SpotType;
           district: string;
           town: string | null;
           lat: number | null;
@@ -265,9 +252,28 @@ export type Database = {
         Args: { p_spot_id: string; p_lat: number; p_lng: number };
         Returns: undefined;
       };
+      serving_calendar: {
+        Args: { p_from: string; p_to: string };
+        Returns: {
+          day: string;
+          ml_month: number;
+          ml_day: number;
+          nakshathra: string;
+          spot_id: string | null;
+          slug: string | null;
+          name_ml: string | null;
+          name_en: string | null;
+          district: string | null;
+          town: string | null;
+          lat: number | null;
+          lng: number | null;
+          verification: Verification | null;
+          location_source: string | null;
+          maps_url: string | null;
+        }[];
+      };
     };
     Enums: {
-      spot_type: SpotType;
       meal_type: MealType;
       verification: Verification;
       rule_kind: RuleKind;

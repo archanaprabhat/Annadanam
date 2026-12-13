@@ -37,7 +37,6 @@ returns table (
   slug text,
   name_ml text,
   name_en text,
-  type spot_type,
   district text,
   town text,
   lat double precision,
@@ -59,7 +58,7 @@ begin
   end if;
   return query
   select
-    s.id, s.slug, s.name_ml, s.name_en, s.type, s.district, s.town,
+    s.id, s.slug, s.name_ml, s.name_en, s.district, s.town,
     ST_Y(s.location::geometry), ST_X(s.location::geometry),
     s.verification, s.is_active, s.location_source, s.photo_path, s.updated_at
   from spots s
