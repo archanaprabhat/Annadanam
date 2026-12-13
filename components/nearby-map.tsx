@@ -51,29 +51,59 @@ function MapResizer() {
   return null;
 }
 
-function FitBounds({ spots }: { spots: SpotCard[] }) {
+function FitBounds({
+  spots,
+  focus,
+  selectedId,
+}: {
+  spots: SpotCard[];
+  focus?: { lat: number; lng: number } | null;
+  selectedId?: string | null;
+}) {
   const map = useMap();
   useEffect(() => {
     const fit = () => {
+      // The phone map starts hidden, so its first measurement is 0x0. Re-fit
+      // whenever the container changes size instead of trusting that first fit.
+      map.invalidateSize();
+
+      const selected = selectedId
+        ? spots.find((spot) => spot.id === selectedId)
+        : undefined;
+      if (selected && selected.lat !== null && selected.lng !== null) {
+        map.setView([selected.lat, selected.lng], 13);
+        return;
+      }
+
+      // "Near me" is about the visitor, not the whole district. Stay close.
+      if (focus) {
+        map.setView([focus.lat, focus.lng], 12);
+        return;
+      }
+
       const points = spots
         .filter((spot) => spot.lat !== null && spot.lng !== null)
         .map((spot) => [spot.lat as number, spot.lng as number] as [number, number]);
       if (points.length === 0) return;
-      // The phone map starts hidden, so its first measurement is 0x0. Re-fit
-      // whenever the container changes size instead of trusting that first fit.
-      map.invalidateSize();
       if (points.length === 1) {
         map.setView(points[0] as [number, number], 13);
         return;
       }
-      map.fitBounds(L.latLngBounds(points), { padding: [18, 18], maxZoom: 14 });
+
+      const bounds = L.latLngBounds(points);
+      map.fitBounds(bounds, { padding: [18, 18], maxZoom: 14, animate: false });
+      // A tall panel would otherwise fit the whole coast. Keep the district
+      // readable instead of zooming out to Kasaragod and Kozhikode.
+      if (map.getZoom() < 11) {
+        map.setView(bounds.getCenter(), 11, { animate: false });
+      }
     };
 
     fit();
     const observer = new ResizeObserver(fit);
     observer.observe(map.getContainer());
     return () => observer.disconnect();
-  }, [map, spots]);
+  }, [map, spots, focus, selectedId]);
   return null;
 }
 
@@ -126,7 +156,7 @@ export default function NearbyMap({
         />
         <MapResizer />
         <FocusView spots={pinned} focus={focus} />
-        <FitBounds spots={pinned} />
+        <FitBounds spots={pinned} focus={focus} selectedId={selectedId} />
         {pinned.map((spot) => (
           <Marker
             key={spot.id}

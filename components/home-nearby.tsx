@@ -13,7 +13,7 @@ import { ArrowRightIcon, LocateIcon, MapIcon, SearchIcon } from "./icons";
 
 const NearbyMap = dynamic(() => import("./nearby-map"), {
   ssr: false,
-  loading: () => <div className="h-[420px] rounded-[12px] bg-brand-50 lg:h-full" />,
+  loading: () => <div className="map-skeleton h-[420px] rounded-[12px] lg:h-full" />,
 });
 
 type SavedResults = {
@@ -238,13 +238,13 @@ export function HomeNearby({ cards }: { cards: SpotCard[] }) {
           <span className="mote" style={{ left: "72%", bottom: "14%", animationDelay: "6s" }} />
         </div>
 
-        <div className="relative container-page pb-32 pt-10 sm:pb-48 sm:pt-20">
-          <div className="mx-auto flex max-w-3xl animate-rise-in flex-col items-center text-center">
-            <h1 className="max-w-[18ch] font-display text-[clamp(2.9rem,7.4vw,5.2rem)] font-normal leading-[0.98] tracking-[-0.03em] text-ink">
+        <div className="relative container-page pb-16 pt-10 sm:pb-24 sm:pt-20">
+          <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
+            <h1 className="min-h-[3.06em] whitespace-pre-line font-display text-[clamp(2.9rem,7.4vw,5.2rem)] font-normal leading-[1.02] tracking-[-0.03em] text-ink">
               <HighlightedTitle title={t("hero.title")} locale={locale} />
             </h1>
 
-            <p className="mt-6 max-w-[46ch] text-[15.5px] leading-[1.8] text-mute">
+            <p className="mt-6 min-h-[3.6em] max-w-[40ch] text-[15.5px] leading-[1.8] text-mute">
               {t("hero.subtitle")}
             </p>
 
@@ -305,10 +305,10 @@ export function HomeNearby({ cards }: { cards: SpotCard[] }) {
         />
       </section>
 
-      <section id="nearby" className="container-page scroll-mt-24 pb-14 pt-20 sm:pb-20 sm:pt-28">
+      <section id="nearby" className="section-wide scroll-mt-24 pb-14 pt-10 sm:pb-20 sm:pt-14">
         <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:items-end sm:justify-between sm:text-left">
           <div>
-            <h2 className="section-title">{t("nearby.title")}</h2>
+            <h2 className="section-title min-h-[2.1em] lg:min-h-0">{t("nearby.title")}</h2>
             <p className="mt-1 text-sm text-mute" aria-live="polite">
               {t("nearby.resultsCount", { count: filtered.length })}
             </p>
@@ -395,7 +395,7 @@ export function HomeNearby({ cards }: { cards: SpotCard[] }) {
           </p>
         )}
 
-        <div className="mt-7 grid gap-6 lg:grid-cols-2 lg:items-stretch">
+        <div className="mt-7 grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">
           <div
             className={cn(
               "order-1 min-w-0",
@@ -405,8 +405,8 @@ export function HomeNearby({ cards }: { cards: SpotCard[] }) {
             {filtered.length > 0 ? (
               <>
                 <div className="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
-                  {filtered.slice(0, 6).map((spot) => (
-                    <SpotCardView key={spot.id} spot={spot} />
+                  {filtered.slice(0, 6).map((spot, index) => (
+                    <SpotCardView key={spot.id} spot={spot} priority={index < 4} />
                   ))}
                 </div>
 
@@ -502,7 +502,7 @@ export function HomeNearby({ cards }: { cards: SpotCard[] }) {
           {mapSpots.length > 0 && (
             <aside
               className={cn(
-                "order-2 min-w-0 lg:h-full",
+                "order-2 min-w-0 lg:sticky lg:top-4 lg:h-[calc(100vh-2rem)] lg:self-start",
                 mobileView === "list" && "hidden lg:block",
               )}
             >

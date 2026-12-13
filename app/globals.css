@@ -42,6 +42,11 @@ html[lang="en"] .font-display {
     @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8;
   }
 
+  /* The map section uses the width of the window, like a listing site. */
+  .section-wide {
+    @apply mx-auto w-full max-w-[1680px] px-4 sm:px-6 lg:px-8;
+  }
+
   .eyebrow {
     @apply inline-flex items-center gap-2 font-mono text-[10.5px] font-medium uppercase tracking-[0.12em] text-brand-800;
   }
@@ -283,4 +288,43 @@ html[lang="en"] .font-display {
 .map-pin-active {
   background: #221f1a;
   box-shadow: 0 0 0 4px rgb(61 90 70 / 0.25), 0 8px 18px rgb(12 36 20 / 0.32);
+}
+
+
+/* A quiet map-shaped shimmer while the Leaflet bundle and tiles load. */
+.map-skeleton {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid theme("colors.line");
+  background-color: #eef3ec;
+  background-image:
+    linear-gradient(#dde8dd 1px, transparent 1px),
+    linear-gradient(90deg, #dde8dd 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+.map-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 18%,
+    rgb(255 253 248 / 0.8) 50%,
+    transparent 82%
+  );
+  transform: translateX(-100%);
+  animation: skeleton-sweep 1.5s ease-in-out infinite;
+}
+
+@keyframes skeleton-sweep {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-skeleton::after {
+    animation: none;
+  }
 }

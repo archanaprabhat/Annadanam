@@ -15,7 +15,7 @@ export async function SiteHeader({ overlay = false }: { overlay?: boolean } = {}
           : "relative z-40 bg-gradient-to-b from-paper/90 via-paper/45 to-transparent"
       }
     >
-      <div className="container-page flex h-16 items-center justify-between gap-3">
+      <div className="section-wide flex h-16 items-center justify-between gap-3">
         <Link
           href="/"
           className="group inline-flex min-w-0 items-center gap-2.5"

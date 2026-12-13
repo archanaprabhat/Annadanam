@@ -25,12 +25,17 @@ the project conversation.
 - Hover only zooms the photo slightly. The name never changes weight and no arrow
   appears, so nothing moves or reflows (the card keeps exactly the same box).
   Phones have no hover state, so the card stays still.
+- The name is one line with an ellipsis, so every card is the same height. Distance
+  sits on that same line, in the position Airbnb uses for a rating.
 - The home list shows six places in two columns, with the map beside it. "See all
   68 places" opens the separate `/places` page instead of loading more rows into
   the home page.
-- The home split view gives the list and the map equal columns and equal height on
-  desktop. Phones get a List/Map switch, one pane at a time, like a map app.
-  Clicking a pin filters the list to that place; "Show all" clears it.
+- The home section is full-bleed, unlike the centred hero. Desktop uses a 60/40
+  split: list left, a sticky map panel about one screen tall on the right, like
+  Airbnb. Phones get a List/Map switch, one pane at a time. Clicking a pin filters
+  the list to that place; "Show all" clears it.
+- "Near me" centres the map on the visitor at zoom 12, not on the whole district.
+  Without a location the map fits the district but never zooms out past zoom 11.
 - "Near me" and search both scroll to the same results section, so the response is
   visible immediately.
 
@@ -41,9 +46,12 @@ the project conversation.
   pale sage `#e1eee2`/`#dce8dd`. No orange, terracotta, marigold or red-orange UI
   tints. No pure black or pure white.
 - The primary button is ink. Green is the brand and community colour, not the CTA.
-- English type is **Inter**. Malayalam uses Noto Serif/Sans Malayalam. Earlier
-  Optima/Belleza ideas were dropped because Optima is paid and Belleza is not a
-  dependable system font.
+- English type is **Inter**, including headings. Malayalam uses Noto Serif/Sans
+  Malayalam. Earlier Optima/Belleza ideas were dropped because Optima is paid and
+  Belleza is not a dependable system font.
+- The hero title is written with explicit line breaks: three lines in both
+  languages. The heading and subtitle have reserved heights, so switching
+  language does not move the search box or the list below it.
 - The header is not sticky and contains only the logo and language switch. The
   hero uses the temple-at-dawn photograph; the map lives on the detail page and in
   the split view.
