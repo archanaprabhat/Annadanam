@@ -56,7 +56,7 @@ values
 ('2027-01-22',1202,6,9,'punartham',15,'shukla',true,false),
 ('2027-01-23',1202,6,10,'pooyam',1,'krishna',true,false),
 ('2027-01-24',1202,6,11,'makam',2,'krishna',true,false),
-('2027-01-25',1202,6,12,'pooram',3,'krishna',false,false),
+('2027-01-25',1202,6,12,'pooram',3,'krishna',true,false),
 ('2027-01-26',1202,6,13,'uthram',5,'krishna',false,false),
 ('2027-01-27',1202,6,14,'atham',6,'krishna',false,false),
 ('2027-01-28',1202,6,15,'chithira',7,'krishna',false,false),
