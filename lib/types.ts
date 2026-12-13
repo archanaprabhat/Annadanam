@@ -30,6 +30,7 @@ export type SpotCard = {
   town: string | null;
   lat: number | null;
   lng: number | null;
+  photo_path?: string | null;
   distance_m?: number;
   verification: Verification;
   location_source: string | null;

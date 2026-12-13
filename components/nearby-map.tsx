@@ -14,17 +14,17 @@ const leafSvg =
 const pinIcon = L.divIcon({
   className: "",
   html: `<div class="map-pin"><span>${leafSvg}</span></div>`,
-  iconSize: [30, 30],
-  iconAnchor: [15, 30],
-  popupAnchor: [0, -26],
+  iconSize: [24, 24],
+  iconAnchor: [12, 24],
+  popupAnchor: [0, -22],
 });
 
 const activePinIcon = L.divIcon({
   className: "",
   html: `<div class="map-pin map-pin-active"><span>${leafSvg}</span></div>`,
-  iconSize: [34, 34],
-  iconAnchor: [17, 34],
-  popupAnchor: [0, -30],
+  iconSize: [28, 28],
+  iconAnchor: [14, 28],
+  popupAnchor: [0, -26],
 });
 
 function FocusView({ spots, focus }: { spots: SpotCard[]; focus?: { lat: number; lng: number } | null }) {
@@ -35,18 +35,44 @@ function FocusView({ spots, focus }: { spots: SpotCard[]; focus?: { lat: number;
   return null;
 }
 
+/**
+ * The map is hidden behind the List/Map switch on phones, so Leaflet measures
+ * a zero-size box on mount. Watch the container and re-measure when it appears.
+ */
+function MapResizer() {
+  const map = useMap();
+  useEffect(() => {
+    const container = map.getContainer();
+    const observer = new ResizeObserver(() => map.invalidateSize());
+    observer.observe(container);
+    map.invalidateSize();
+    return () => observer.disconnect();
+  }, [map]);
+  return null;
+}
+
 function FitBounds({ spots }: { spots: SpotCard[] }) {
   const map = useMap();
   useEffect(() => {
-    const points = spots
-      .filter((spot) => spot.lat !== null && spot.lng !== null)
-      .map((spot) => [spot.lat as number, spot.lng as number] as [number, number]);
-    if (points.length === 0) return;
-    if (points.length === 1) {
-      map.setView(points[0] as [number, number], 13);
-      return;
-    }
-    map.fitBounds(L.latLngBounds(points), { padding: [28, 28], maxZoom: 14 });
+    const fit = () => {
+      const points = spots
+        .filter((spot) => spot.lat !== null && spot.lng !== null)
+        .map((spot) => [spot.lat as number, spot.lng as number] as [number, number]);
+      if (points.length === 0) return;
+      // The phone map starts hidden, so its first measurement is 0x0. Re-fit
+      // whenever the container changes size instead of trusting that first fit.
+      map.invalidateSize();
+      if (points.length === 1) {
+        map.setView(points[0] as [number, number], 13);
+        return;
+      }
+      map.fitBounds(L.latLngBounds(points), { padding: [18, 18], maxZoom: 14 });
+    };
+
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(map.getContainer());
+    return () => observer.disconnect();
   }, [map, spots]);
   return null;
 }
@@ -54,6 +80,7 @@ function FitBounds({ spots }: { spots: SpotCard[] }) {
 export default function NearbyMap({
   spots,
   height = 340,
+  fill = false,
   label,
   focus,
   selectedId,
@@ -61,6 +88,8 @@ export default function NearbyMap({
 }: {
   spots: SpotCard[];
   height?: number | string;
+  /** Let the map stretch to the list height on desktop. */
+  fill?: boolean;
   label: string;
   focus?: { lat: number; lng: number } | null;
   selectedId?: string | null;
@@ -76,8 +105,12 @@ export default function NearbyMap({
 
   return (
     <div
-      className="overflow-hidden rounded-[12px] border border-line bg-brand-50"
-      style={{ height }}
+      className={
+        fill
+          ? "h-[420px] overflow-hidden rounded-[12px] border border-line bg-brand-50 lg:h-full"
+          : "overflow-hidden rounded-[12px] border border-line bg-brand-50"
+      }
+      style={fill ? undefined : { height }}
       role="region"
       aria-label={label}
     >
@@ -91,6 +124,7 @@ export default function NearbyMap({
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
+        <MapResizer />
         <FocusView spots={pinned} focus={focus} />
         <FitBounds spots={pinned} />
         {pinned.map((spot) => (

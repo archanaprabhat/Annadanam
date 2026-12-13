@@ -18,6 +18,16 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/*
+ * Malayalam looks right in the serif display face, but English headings look
+ * dated in it. English pages therefore keep the same hierarchy in Inter.
+ */
+html[lang="en"] .font-display {
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 550;
+  letter-spacing: -0.035em;
+}
+
 ::selection {
   @apply bg-brand-200 text-ink;
 }
@@ -159,8 +169,8 @@ body {
 .map-pin {
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 24px;
+  height: 24px;
   border-radius: 999px 999px 999px 4px;
   transform: rotate(-45deg);
   background: #2f4a38;

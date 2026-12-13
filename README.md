@@ -18,6 +18,9 @@ Open <http://localhost:3000>; it redirects to `/ml`. English is `/en`. Without
 Supabase keys the app uses the bundled Kannur dataset, so the list, distance,
 calendar and detail pages still work.
 
+For a real database, paste `supabase/setup.sql` into the Supabase SQL editor once,
+then add the keys to `.env.local` and run `pnpm seed`.
+
 ## Checks
 
 ```bash

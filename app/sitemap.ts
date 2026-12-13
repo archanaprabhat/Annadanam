@@ -31,6 +31,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "daily",
       priority: 0.8,
     });
+    entries.push({
+      url: absoluteUrl(`/${locale}/places`),
+      lastModified: now,
+      changeFrequency: "daily",
+      priority: 0.8,
+    });
   }
 
   const districts = new Set(spots.map((spot) => spot.district));

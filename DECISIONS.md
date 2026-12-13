@@ -18,12 +18,18 @@ the project conversation.
 
 ## The list
 
-- The card shows only: today's status, place name, town/district, distance and an
-  estimated travel time. Everything else is on the detail page.
-- Hover makes the name visibly heavier with a hairline text stroke (no width
-  change), and the arrow slides in beside the name. On touch screens there is no
-  hover, so the arrow is visible by default.
-- The home list is a split view on desktop: list on the left, map on the right.
+- The card follows the Airbnb listing pattern: a square photo, a status pill, the
+  place name, the town, and a grey line with the meal and estimated travel time.
+  Distance sits on the right where a rating would sit. Everything else is on the
+  detail page.
+- Hover only zooms the photo slightly. The name never changes weight and no arrow
+  appears, so nothing moves or reflows (the card keeps exactly the same box).
+  Phones have no hover state, so the card stays still.
+- The home list shows six places in two columns, with the map beside it. "See all
+  68 places" opens the separate `/places` page instead of loading more rows into
+  the home page.
+- The home split view gives the list and the map equal columns and equal height on
+  desktop. Phones get a List/Map switch, one pane at a time, like a map app.
   Clicking a pin filters the list to that place; "Show all" clears it.
 - "Near me" and search both scroll to the same results section, so the response is
   visible immediately.
@@ -41,8 +47,8 @@ the project conversation.
 - The header is not sticky and contains only the logo and language switch. The
   hero uses the temple-at-dawn photograph; the map lives on the detail page and in
   the split view.
-- Motion is limited to the hero entrance, slow mist/motes, a small card lift and
-  press scale. Reduced motion is respected.
+- Motion is limited to the hero entrance, slow mist/motes, the card photo zoom
+  and press scale. Reduced motion is respected.
 
 ## Data and pins
 
@@ -52,6 +58,12 @@ the project conversation.
 - Fallback pins are mostly town centroids, not temple gates. The detail page says
   the pin is approximate, and Directions searches by name instead of routing to a
   false pin.
+- A card photo is a real uploaded photo when one exists. Otherwise it uses one of
+  three bundled temple/food images. These are placeholders, not photos of that
+  temple. Google Maps links give coordinates only; extracting Google's place
+  photos is not part of the product (terms and no stable public endpoint).
+- The map is Leaflet with OpenStreetMap tiles. Airbnb uses Google Maps, but that
+  needs a billed Google Maps API key. "Directions" still opens Google Maps.
 - A Google Maps share link is stored as text and its coordinates are extracted in
   the browser (`lib/maps.ts`). This is not Google API usage: the coordinates become
   our own data and are drawn on OpenStreetMap.
@@ -95,8 +107,9 @@ the project conversation.
 ## SEO
 
 - Every page has a self-canonical and `ml`/`en`/`x-default` alternates.
-- `sitemap.xml` lists home, calendar, populated district pages and every spot in
-  both languages. `robots.txt` blocks admin, submit, login, auth and API routes.
+- `sitemap.xml` lists home, calendar, all places, populated district pages and
+  every spot in both languages. `robots.txt` blocks admin, submit, login, auth and
+  API routes.
 - Home emits `WebSite` JSON-LD; spot pages emit `Place` JSON-LD with geo and
   address. `llms.txt` gives assistants a plain-text index.
 - The 404 page is branded and offers the map and calendar. `CONTENT_PLAN.md` holds

@@ -5,14 +5,15 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { SpotCard } from "@/lib/types";
+import { Link } from "@/i18n/navigation";
 import { districtSlug } from "@/lib/districts";
 import { cn, spotName } from "@/lib/utils";
 import { SpotCard as SpotCardView } from "./spot-card";
-import { LocateIcon, MapIcon, SearchIcon } from "./icons";
+import { ArrowRightIcon, LocateIcon, MapIcon, SearchIcon } from "./icons";
 
 const NearbyMap = dynamic(() => import("./nearby-map"), {
   ssr: false,
-  loading: () => <div className="h-[280px] rounded-[12px] bg-brand-50 lg:h-[520px]" />,
+  loading: () => <div className="h-[420px] rounded-[12px] bg-brand-50 lg:h-full" />,
 });
 
 type SavedResults = {
@@ -62,6 +63,8 @@ export function HomeNearby({ cards }: { cards: SpotCard[] }) {
   const [openNow, setOpenNow] = useState(false);
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  // Phones get one pane at a time, like a map app. Desktop shows both.
+  const [mobileView, setMobileView] = useState<"list" | "map">("list");
 
   const scrollToResults = useCallback(() => {
     // The section already exists, so this works before React paints the rows.
@@ -306,16 +309,38 @@ export function HomeNearby({ cards }: { cards: SpotCard[] }) {
         <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:items-end sm:justify-between sm:text-left">
           <div>
             <h2 className="section-title">{t("nearby.title")}</h2>
-            <p className="section-subtitle mx-auto sm:mx-0" aria-live="polite">
-              {selectedId
-                ? t("nearby.resultsCount", { count: filtered.length })
-                : nearby || normalizedQuery
-                  ? t("nearby.resultsCount", { count: filtered.length })
-                  : t("nearby.districtIntro", { district: districtLabel })}
+            <p className="mt-1 text-sm text-mute" aria-live="polite">
+              {t("nearby.resultsCount", { count: filtered.length })}
             </p>
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-3 sm:justify-end">
+            <div className="flex rounded-full border border-line bg-surface p-1 lg:hidden">
+              <button
+                type="button"
+                onClick={() => setMobileView("list")}
+                aria-pressed={mobileView === "list"}
+                className={cn(
+                  "rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
+                  mobileView === "list" ? "bg-ink text-paper" : "text-mute",
+                )}
+              >
+                {t("nearby.list")}
+              </button>
+              <button
+                type="button"
+                onClick={() => setMobileView("map")}
+                aria-pressed={mobileView === "map"}
+                disabled={mapSpots.length === 0}
+                className={cn(
+                  "rounded-full px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-40",
+                  mobileView === "map" ? "bg-ink text-paper" : "text-mute",
+                )}
+              >
+                {t("nearby.map")}
+              </button>
+            </div>
+
             {selectedId && (
               <button
                 type="button"
@@ -370,19 +395,30 @@ export function HomeNearby({ cards }: { cards: SpotCard[] }) {
           </p>
         )}
 
-        <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
-          <div className="order-1 min-w-0 lg:order-1">
+        <div className="mt-7 grid gap-6 lg:grid-cols-2 lg:items-stretch">
+          <div
+            className={cn(
+              "order-1 min-w-0",
+              mobileView === "map" && "hidden lg:block",
+            )}
+          >
             {filtered.length > 0 ? (
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
-                {filtered.map((spot) => (
-                  <SpotCardView
-                    key={spot.id}
-                    spot={spot}
-                    active={spot.id === selectedId}
-                    onSelect={setSelectedId}
-                  />
-                ))}
-              </div>
+              <>
+                <div className="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
+                  {filtered.slice(0, 6).map((spot) => (
+                    <SpotCardView key={spot.id} spot={spot} />
+                  ))}
+                </div>
+
+                {filtered.length > 6 && (
+                  <div className="mt-7 flex justify-center">
+                    <Link href="/places" className="btn-secondary">
+                      {t("nearby.showAll", { count: districtCards.length })}
+                      <ArrowRightIcon className="h-4 w-4" />
+                    </Link>
+                  </div>
+                )}
+              </>
             ) : (
               <div className="card p-8 text-center sm:p-12">
                 <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-brand-100 text-brand-800">
@@ -464,16 +500,20 @@ export function HomeNearby({ cards }: { cards: SpotCard[] }) {
           </div>
 
           {mapSpots.length > 0 && (
-            <aside className="order-2 lg:order-2 lg:sticky lg:top-24">
+            <aside
+              className={cn(
+                "order-2 min-w-0 lg:h-full",
+                mobileView === "list" && "hidden lg:block",
+              )}
+            >
               <NearbyMap
+                fill
                 spots={mapSpots}
                 label={t("nearby.mapLabel")}
-                height="min(520px, 70vh)"
                 focus={position}
                 selectedId={selectedId}
                 onSelect={(id) => setSelectedId((current) => (current === id ? null : id))}
               />
-              <p className="mt-2 text-center text-xs text-mute">{t("nearby.mapHint")}</p>
             </aside>
           )}
         </div>

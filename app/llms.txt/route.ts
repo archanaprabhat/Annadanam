@@ -31,6 +31,8 @@ export async function GET() {
     `- [Home in English](${absoluteUrl("/en")}): the same list in English.`,
     `- [Malayalam calendar](${absoluteUrl("/ml/calendar")}): how many places serve food on each day.`,
     `- [Calendar in English](${absoluteUrl("/en/calendar")}): the same calendar in English.`,
+    `- [All places in Malayalam](${absoluteUrl("/ml/places")}): the full Kannur list.`,
+    `- [All places in English](${absoluteUrl("/en/places")}): the full Kannur list in English.`,
     "",
   ];
 

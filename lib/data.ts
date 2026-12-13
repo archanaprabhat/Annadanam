@@ -257,6 +257,7 @@ export async function getServingCalendar(from: string, to: string): Promise<Cale
         town: row.town,
         lat: row.lat,
         lng: row.lng,
+        photo_path: null,
         verification: row.verification ?? "community_list",
         location_source: row.location_source,
         maps_url: row.maps_url,

@@ -20,6 +20,7 @@ you travel".
 | --- | --- | --- | --- |
 | Home | "ഇന്ന് അന്നദാനം", "free food Kannur" | അന്നദാനം — കേരളത്തിലെ ക്ഷേത്രങ്ങളിൽ സൗജന്യ ഭക്ഷണം | Annadanam — free food at Kerala temples |
 | District | "കണ്ണൂർ അന്നദാനം" | കണ്ണൂരിലെ അന്നദാനം — ഇന്നത്തെ സമയങ്ങൾ | Annadanam in Kannur — today's timings |
+| All places | "എല്ലാ അന്നദാന സ്ഥലങ്ങളും" | കണ്ണൂരിലെ എല്ലാ സൗജന്യ ഭക്ഷണ സ്ഥലങ്ങളും | All free-food places in Kannur |
 | Spot | temple name + "annadanam" | {ക്ഷേത്രം} അന്നദാനം — സമയം, സ്ഥലം | {Temple} annadanam — timings and location |
 | Calendar | "മലയാളം കലണ്ടർ", "ഇന്ന് ഭക്ഷണം" | മലയാളം കലണ്ടർ — ഏത് ദിവസം എവിടെ ഭക്ഷണം | Malayalam calendar — where food is served |
 | Submit | contributor intent, not search | വിവരം ചേർക്കുക | Add a place |
@@ -35,7 +36,8 @@ is the default for search.
    temples first: Parassinikkadavu Muthappan, Cherukunnu Annapoorneshwari,
    Kunnathoorpadi, Puralimala, Payyanur Subrahmanya, Rajarajeshwara Taliparamba.
 3. **Photos.** One real photo per verified place, taken by the owner/contributor,
-   with permission. No copied Google Images.
+   with permission. No copied Google Images and no scraping photos from Google
+   Maps. A place without a photo keeps the bundled placeholder image.
 4. **Phone numbers.** Only public temple-office numbers, checked by calling once.
 5. **Festival meals.** Add dated events for Theyyam season, Pooram, and temple
    festivals. These feed the "This week" band and spot pages.

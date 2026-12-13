@@ -219,6 +219,7 @@ export function fallbackNearby(lat: number, lng: number, radius: number): SpotCa
         town: spot.town,
         lat: spot.lat,
         lng: spot.lng,
+        photo_path: null,
         distance_m: distance,
         verification: verificationOf(spot),
         location_source: spot.location_source,
@@ -391,6 +392,7 @@ export function fallbackCalendar(from: string, to: string): LocalCalendarEntry[]
         town: spot.town,
         lat: spot.lat,
         lng: spot.lng,
+        photo_path: null,
         verification: verificationOf(spot),
         location_source: spot.location_source,
       })) satisfies SpotCard[];
